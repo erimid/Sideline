@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### New look
+- **Color themes:** Midnight, Graphite, Ember and Forest (dark), Daylight and Sand (light), and **Match Windows**. Pick one from the palette button in the title bar. It's saved as `Theme` in settings.json.
+- **New layout:** one status card for the current state, RAM and VRAM. Profiles are tabs. The amount you'll free sits in the bottom bar next to the two actions.
+- **The highlighted button is the next step:** **Sideline apps** normally, **Restore** while apps are sidelined.
+- **Settings menu (the gear):** Restore apps minimized, Add desktop shortcut, Open settings folder and Restart as administrator moved here.
+- New profile, rename and delete ask inside the window, in the current theme, instead of in separate Windows boxes. Enter accepts and Esc cancels.
+- The empty list says why it's empty, and **All** / **None** are now **Select all** / **Clear**.
+- `tools/screenshot.ps1` renders the window in every theme with made-up apps. CI runs it and uploads the images.
+
 ### VRAM
 - Per-app dedicated VRAM, from Windows' GPU Process Memory counters (the ones Task Manager uses), so it works on NVIDIA, AMD and Intel. It's shown under each app's RAM, included in the "will free" total and in the result message, and used to sort the list.
 - The VRAM card now works without NVIDIA too. The total comes from the display driver's registry entry, and nvidia-smi is still used when it's present.

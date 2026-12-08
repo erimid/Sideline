@@ -102,3 +102,101 @@ Describe 'VRAM readout' {
         [Sideline.Native]::GpuDedicatedUsed() | Should -BeGreaterOrEqual -1
     }
 }
+
+Describe 'Themes' {
+    It 'offers dark and light themes' {
+        @($script:Themes.Values | Where-Object { $_.Dark }).Count | Should -BeGreaterThan 1
+        @($script:Themes.Values | Where-Object { -not $_.Dark }).Count | Should -BeGreaterThan 1
+        $script:Themes.Contains($DefaultTheme) | Should -BeTrue
+    }
+    It 'gives every theme the same colors, written as #RRGGBB' {
+        $expected = @($script:Themes[$DefaultTheme].Keys | Sort-Object) -join ','
+        foreach ($name in $script:Themes.Keys) {
+            $t = $script:Themes[$name]
+            (@($t.Keys | Sort-Object) -join ',') | Should -Be $expected -Because "$name should define the same colors"
+            foreach ($k in $t.Keys) {
+                if ($k -ne 'Dark') { $t[$k] | Should -Match '^#[0-9A-Fa-f]{6}$' -Because "$name.$k is a color" }
+            }
+        }
+    }
+    It 'keeps text readable in every theme' {
+        foreach ($name in $script:Themes.Keys) {
+            $p = Get-ThemePalette $name
+            Get-ContrastRatio $p.Text $p.Surface         | Should -BeGreaterThan 7   -Because "$name text on cards"
+            Get-ContrastRatio $p.Text $p.Win             | Should -BeGreaterThan 7   -Because "$name text on the window"
+            Get-ContrastRatio $p.TextMuted $p.Surface    | Should -BeGreaterThan 4.5 -Because "$name muted text on cards"
+            Get-ContrastRatio $p.TextMuted $p.AccentSoft | Should -BeGreaterThan 4.5 -Because "$name muted text on a selected row"
+            Get-ContrastRatio $p.TextFaint $p.Surface    | Should -BeGreaterThan 4   -Because "$name faint text on cards"
+            Get-ContrastRatio $p.TextFaint $p.Win        | Should -BeGreaterThan 4   -Because "$name faint text on the window"
+            Get-ContrastRatio $p.OnAccent $p.Accent      | Should -BeGreaterThan 3   -Because "$name button text"
+            Get-ContrastRatio $p.OnAccent $p.Accent2     | Should -BeGreaterThan 3   -Because "$name button text"
+            Get-ContrastRatio $p.Ok $p.OkSoft            | Should -BeGreaterThan 4   -Because "$name sidelined badge"
+            foreach ($k in 'Ok', 'Warn', 'Err', 'Info') {
+                Get-ContrastRatio $p[$k] $p.Surface      | Should -BeGreaterThan 4.5 -Because "$name $k on cards"
+            }
+        }
+    }
+    It 'measures contrast the standard way' {
+        [Math]::Round((Get-ContrastRatio '#000000' '#FFFFFF'), 1) | Should -Be 21
+        [Math]::Round((Get-ContrastRatio '#777777' '#777777'), 1) | Should -Be 1
+    }
+    It 'blends two colors' {
+        Get-BlendedColor '#000000' '#FFFFFF' 0   | Should -Be '#000000'
+        Get-BlendedColor '#000000' '#FFFFFF' 1   | Should -Be '#FFFFFF'
+        Get-BlendedColor '#000000' '#FFFFFF' 0.5 | Should -Be '#808080'
+    }
+    It 'finds a theme regardless of case, and knows Auto' {
+        Find-ThemeName 'daylight' | Should -Be 'Daylight'
+        Find-ThemeName 'AUTO'     | Should -Be 'Auto'
+        Find-ThemeName 'nope'     | Should -BeNullOrEmpty
+        Find-ThemeName ''         | Should -BeNullOrEmpty
+    }
+    It 'falls back to the default theme for an unknown name' {
+        Resolve-ThemeName 'nope' | Should -Be $DefaultTheme
+        Resolve-ThemeName ''     | Should -Be $DefaultTheme
+    }
+    It 'turns Auto into a real light or dark theme' {
+        Resolve-ThemeName 'Auto' | Should -BeIn @('Daylight', 'Midnight')
+    }
+    It 'supplies every color the window asks for' {
+        $asked = [regex]::Matches($xaml, '\{DynamicResource (\w+)\}') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+        $asked.Count | Should -BeGreaterThan 10
+        foreach ($name in $script:Themes.Keys) {
+            $p = Get-ThemePalette $name
+            foreach ($k in $asked) {
+                if ($k -ne 'AccentBrush') { $p.ContainsKey($k) | Should -BeTrue -Because "$name needs a $k color" }
+            }
+        }
+    }
+    It 'remembers the picked theme' {
+        $before = $script:ThemeName
+        try {
+            Set-Theme 'sand'
+            $script:ThemeName | Should -Be 'Sand'
+            Set-Theme 'not-a-theme'
+            $script:ThemeName | Should -Be $DefaultTheme
+        } finally { Set-Theme $before }
+    }
+}
+
+Describe 'Window layout' {
+    It 'is well-formed XAML with no hard-coded colors' {
+        { [xml]$xaml } | Should -Not -Throw
+        # Black (shadows) and White (close button hover) are the only literal colors allowed
+        [regex]::Matches($xaml, '#[0-9A-Fa-f]{6,8}\b').Count | Should -Be 0
+    }
+    It 'names every control the script looks up' {
+        foreach ($n in 'ThemeBtn', 'SettingsBtn', 'ProfileBar', 'AppList', 'RestoreBtn', 'EnterBtn', 'MenuPopup', 'MenuPanel', 'Dialog', 'DialogInput') {
+            $xaml | Should -Match ('x:Name="{0}"' -f $n)
+        }
+    }
+}
+
+Describe 'Profile names' {
+    It 'trims a typed name' {
+        Get-CleanProfileName '  Streaming ' | Should -Be 'Streaming'
+    }
+    It 'rejects an empty name' {
+        Get-CleanProfileName '   ' | Should -BeNullOrEmpty
+    }
+}
