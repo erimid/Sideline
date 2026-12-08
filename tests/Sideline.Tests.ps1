@@ -92,3 +92,13 @@ Describe 'Profiles' {
         $script:ActiveProfile | Should -Be (@($script:Profiles.Keys)[0])
     }
 }
+
+Describe 'VRAM readout' {
+    It 'reads per-process GPU memory without throwing, even with no GPU' {
+        { [Sideline.Native]::GpuDedicatedByPid() } | Should -Not -Throw
+        [Sideline.Native]::GpuDedicatedByPid().GetType().Name | Should -Match 'Dictionary'
+    }
+    It 'reports total GPU memory or -1 when the counters are missing' {
+        [Sideline.Native]::GpuDedicatedUsed() | Should -BeGreaterOrEqual -1
+    }
+}

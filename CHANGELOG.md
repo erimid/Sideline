@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### VRAM
+- Per-app dedicated VRAM, from Windows' GPU Process Memory counters (the ones Task Manager uses), so it works on NVIDIA, AMD and Intel. It's shown under each app's RAM, included in the "will free" total and in the result message, and used to sort the list.
+- The VRAM card now works without NVIDIA too. The total comes from the display driver's registry entry, and nvidia-smi is still used when it's present.
+
 ### Profiles and command line
 - **Profiles:** AI and Gaming to start with, each with its own close list and Close only choices. Click **+ New** to copy the current switches into a new profile, and right-click to rename or delete one. The last used profile is remembered.
 - Settings move to version 2. An existing single list becomes the AI profile.

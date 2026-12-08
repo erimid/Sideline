@@ -15,7 +15,8 @@ hit **Sideline apps**, and it closes them and shows how much memory you got back
 
 - **Profiles:** AI and Gaming to start with, each remembering its own apps. The Gaming profile leaves game
   launchers, Discord and overlays alone. Click **+ New** to add your own, and right-click a profile to rename or delete it.
-- Lists the apps running in your Windows session, biggest memory users first, with live RAM and VRAM use.
+- Lists the apps running in your Windows session, biggest memory users first. Each app shows its RAM and,
+  on any GPU (NVIDIA, AMD or Intel), its dedicated VRAM, using the same counters as Task Manager.
 - Remembers which apps you switched on.
 - Before closing anything, saves a snapshot of how to start each app again.
 - Closes apps politely first. Windowed apps get their window closed, and tray apps are asked to quit.
@@ -43,7 +44,7 @@ ones, see [Settings](#settings).
 
 - Windows 10 or 11
 - Windows PowerShell 5.1 (built in)
-- VRAM readout: an NVIDIA GPU with `nvidia-smi` (other GPUs show "n/a" for now)
+- VRAM readout: any GPU with a WDDM 2.x driver (Windows 10 1709 or later). NVIDIA cards use `nvidia-smi` for the total when it's available.
 
 ## Install
 

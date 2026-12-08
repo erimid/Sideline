@@ -65,6 +65,8 @@ namespace Sideline {
         public string Path { get; set; }
         public double MemMB { get; set; }
         public string MemText { get; set; }
+        public double VramMB { get; set; }
+        public string VramText { get; set; }
         public object Icon { get; set; }
         public bool Selected {
             get { return _selected; }
@@ -142,6 +144,41 @@ namespace Sideline {
                 return true;
             }, IntPtr.Zero);
             return count;
+        }
+
+        // Dedicated GPU memory per process, from Windows' own "GPU Process Memory" counters
+        // (the same numbers Task Manager shows), so it works on NVIDIA, AMD and Intel alike.
+        public static System.Collections.Generic.Dictionary<int, long> GpuDedicatedByPid() {
+            var result = new System.Collections.Generic.Dictionary<int, long>();
+            try {
+                var data = new System.Diagnostics.PerformanceCounterCategory("GPU Process Memory").ReadCategory();
+                var col = data["Dedicated Usage"];
+                if (col == null) return result;
+                foreach (System.Diagnostics.InstanceData d in col.Values) {
+                    // instance names look like pid_1234_luid_0x00000000_0x0000D1C5_phys_0
+                    string n = d.InstanceName;
+                    if (!n.StartsWith("pid_")) continue;
+                    int end = n.IndexOf('_', 4);
+                    int pid;
+                    if (end < 0 || !int.TryParse(n.Substring(4, end - 4), out pid)) continue;
+                    long v;
+                    result.TryGetValue(pid, out v);
+                    result[pid] = v + d.RawValue;
+                }
+            } catch { }
+            return result;
+        }
+
+        // Dedicated GPU memory in use across all adapters, in bytes (-1 if the counters aren't there)
+        public static long GpuDedicatedUsed() {
+            try {
+                var data = new System.Diagnostics.PerformanceCounterCategory("GPU Adapter Memory").ReadCategory();
+                var col = data["Dedicated Usage"];
+                if (col == null) return -1;
+                long sum = 0;
+                foreach (System.Diagnostics.InstanceData d in col.Values) sum += d.RawValue;
+                return sum;
+            } catch { return -1; }
         }
 
         // Politely ask a process to quit: post WM_CLOSE to every top-level window it owns,
@@ -423,14 +460,36 @@ function Get-AppIcon([string]$path) {
     return $img
 }
 
-function Get-Vram {
-    if (-not $script:NvSmi) { return $null }
+# Total dedicated VRAM in MB, read once from the display drivers' registry entries (the WMI value
+# is capped at 4 GB). Uses the largest adapter, which is the one local AI and games run on.
+function Get-VramTotalMB {
+    if ($null -ne $script:VramTotalMB) { return $script:VramTotalMB }
+    $script:VramTotalMB = 0
     try {
-        $o = & $script:NvSmi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits 2>$null | Select-Object -First 1
-        if (-not $o) { return $null }
-        $parts = $o -split ','
-        return @{ Used = [double]$parts[0].Trim(); Total = [double]$parts[1].Trim() }
-    } catch { return $null }
+        $cls = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}'
+        foreach ($k in (Get-ChildItem $cls -ErrorAction SilentlyContinue)) {
+            $v = (Get-ItemProperty -LiteralPath $k.PSPath -Name 'HardwareInformation.qwMemorySize' -ErrorAction SilentlyContinue).'HardwareInformation.qwMemorySize'
+            if ($v -and ([double]$v / 1MB) -gt $script:VramTotalMB) { $script:VramTotalMB = [double]$v / 1MB }
+        }
+    } catch {}
+    return $script:VramTotalMB
+}
+
+function Get-Vram {
+    # nvidia-smi is exact for NVIDIA cards; everything else uses Windows' GPU counters
+    if ($script:NvSmi) {
+        try {
+            $o = & $script:NvSmi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits 2>$null | Select-Object -First 1
+            if ($o) {
+                $parts = $o -split ','
+                return @{ Used = [double]$parts[0].Trim(); Total = [double]$parts[1].Trim() }
+            }
+        } catch {}
+    }
+    $used = [Sideline.Native]::GpuDedicatedUsed()
+    $total = Get-VramTotalMB
+    if ($used -lt 0 -or $total -le 0) { return $null }
+    return @{ Used = $used / 1MB; Total = $total }
 }
 
 function Test-Alive($p) { try { return -not $p.HasExited } catch { return $true } }
@@ -476,7 +535,9 @@ function Update-Summary {
     $mb = ($sel | Measure-Object -Property MemMB -Sum).Sum
     if (-not $mb) { $mb = 0 }
     $FreeValue.Text = Format-Size $mb
+    $vmb = ($sel | Measure-Object -Property VramMB -Sum).Sum
     $FreeSub.Text   = '{0} app{1} switched on' -f $sel.Count, $(if ($sel.Count -eq 1) { '' } else { 's' })
+    if ($vmb -ge 1) { $FreeSub.Text += "  ·  $(Format-Size $vmb) VRAM" }
     $EnterBtn.IsEnabled = ($sel.Count -gt 0) -and (-not $script:Busy)
 }
 
@@ -540,12 +601,20 @@ function Load-Apps {
         [void]$groups[$n].Add($p)
     }
 
+    $gpu = [Sideline.Native]::GpuDedicatedByPid()
+
     $list = foreach ($n in @($groups.Keys)) {
         $ps   = $groups[$n]
         $path = $ps[0].ExecutablePath
         $mem  = 0.0
-        foreach ($x in $ps) { $mem += [double]$x.WorkingSetSize }
+        $vram = 0.0
+        foreach ($x in $ps) {
+            $mem += [double]$x.WorkingSetSize
+            $g = 0L
+            if ($gpu.TryGetValue([int]$x.ProcessId, [ref]$g)) { $vram += [double]$g }
+        }
         $mb = $mem / 1MB
+        $vmb = $vram / 1MB
 
         $desc = $null
         try { $desc = [Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription } catch {}
@@ -558,6 +627,8 @@ function Load-Apps {
         $item.Path     = $path
         $item.MemMB    = $mb
         $item.MemText  = Format-Size $mb
+        $item.VramMB   = $vmb
+        $item.VramText = if ($vmb -ge 1) { 'VRAM ' + (Format-Size $vmb) } else { '' }
         $item.Icon     = Get-AppIcon $path
         $item.Selected  = $script:CloseList.Contains($n)
         $item.NoRestore = $script:NoRestore.Contains($n)
@@ -565,7 +636,7 @@ function Load-Apps {
     }
 
     $script:Items.Clear()
-    foreach ($i in @($list | Sort-Object -Property MemMB -Descending)) {
+    foreach ($i in @($list | Sort-Object -Property @{ Expression = { $_.MemMB + $_.VramMB } } -Descending)) {
         $i.add_PropertyChanged({
             param($s, $e)
             if ($e.PropertyName -eq 'NoRestore') {
@@ -598,6 +669,7 @@ function Start-Sideline {
     $names = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     foreach ($t in $targets) { [void]$names.Add($t.Name) }
     $script:LastFreed = ($targets | Measure-Object -Property MemMB -Sum).Sum
+    $script:LastFreedVram = ($targets | Measure-Object -Property VramMB -Sum).Sum
     $script:LastNoRestore = @($targets | Where-Object { $script:NoRestore.Contains($_.Name) }).Count
 
     # 1) Snapshot how to relaunch each app (only the "root" process of each app)
@@ -686,7 +758,8 @@ function Complete-Close {
     foreach ($p in $alive) { if ((Test-Alive $p) -and -not $waiting.Contains($p.ProcessName)) { [void]$denied.Add($p.ProcessName) } }
 
     $script:Busy = $false
-    $msg  = "Apps sidelined. Freed about $(Format-Size $script:LastFreed)."
+    $msg  = "Apps sidelined. Freed about $(Format-Size $script:LastFreed) of RAM"
+    $msg += $(if ($script:LastFreedVram -ge 1) { " and $(Format-Size $script:LastFreedVram) of VRAM." } else { '.' })
     if ($script:LastNoRestore) { $msg += " $($script:LastNoRestore) won't come back on Restore." }
     $kind = 'ok'
     if ($waiting.Count) { $msg += " Waiting on you: $(@($waiting) -join ', ') (unsaved work?)."; $kind = 'warn' }
@@ -1172,7 +1245,7 @@ $xaml = @'
           </Border>
           <Border Style="{StaticResource Card}" Margin="5,0,0,0">
             <StackPanel>
-              <TextBlock Text="WILL FREE (RAM)" Style="{StaticResource Label}"/>
+              <TextBlock Text="WILL FREE" Style="{StaticResource Label}"/>
               <TextBlock x:Name="FreeValue" Text="0 MB" Style="{StaticResource Value}" Foreground="#3DDC97"/>
               <TextBlock x:Name="FreeSub" Text="" FontSize="11.5" Foreground="#6B7183" Margin="0,4,0,0"/>
             </StackPanel>
@@ -1241,8 +1314,11 @@ $xaml = @'
                               <TextBlock Text="{Binding Subtitle}" Foreground="#6B7183" FontSize="11.5" Margin="0,1,0,0"
                                          TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="2" Text="{Binding MemText}" Foreground="#8A90A2" FontSize="12.5"
-                                       VerticalAlignment="Center" Margin="0,0,14,0"/>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
+                              <TextBlock Text="{Binding MemText}" Foreground="#8A90A2" FontSize="12.5" HorizontalAlignment="Right"/>
+                              <TextBlock x:Name="vramText" Text="{Binding VramText}" Foreground="#5FA8FF" FontSize="11"
+                                         HorizontalAlignment="Right" Margin="0,1,0,0"/>
+                            </StackPanel>
                             <ToggleButton x:Name="restoreToggle" Grid.Column="3" Visibility="Collapsed" Margin="0,0,10,0"
                                           IsChecked="{Binding NoRestore, Mode=TwoWay}" Cursor="Hand" Focusable="False"
                                           VerticalAlignment="Center">
@@ -1292,6 +1368,9 @@ $xaml = @'
                             <Setter TargetName="knob" Property="Margin" Value="0,0,4,0"/>
                             <Setter TargetName="restoreToggle" Property="Visibility" Value="Visible"/>
                           </Trigger>
+                          <DataTrigger Binding="{Binding VramText}" Value="">
+                            <Setter TargetName="vramText" Property="Visibility" Value="Collapsed"/>
+                          </DataTrigger>
                         </ControlTemplate.Triggers>
                       </ControlTemplate>
                     </CheckBox.Template>
