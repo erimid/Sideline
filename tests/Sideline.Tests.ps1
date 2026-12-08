@@ -201,9 +201,30 @@ Describe 'Window layout' {
         [regex]::Matches($xaml, '#[0-9A-Fa-f]{6,8}\b').Count | Should -Be 0
     }
     It 'names every control the script looks up' {
-        foreach ($n in 'ProfileBtn', 'ThemeBtn', 'SettingsBtn', 'KeepList', 'CloseList', 'RestoreBtn', 'EnterBtn', 'MenuPopup', 'MenuPanel', 'Dialog', 'DialogInput') {
+        foreach ($n in 'ProfileBtn', 'ThemeBtn', 'SettingsBtn', 'KeepList', 'SideList', 'RestoreBtn', 'EnterBtn', 'MenuPopup', 'MenuPanel', 'Dialog', 'DialogInput') {
             $xaml | Should -Match ('x:Name="{0}"' -f $n)
         }
+    }
+}
+
+Describe 'Names in the window' {
+    It 'gives no control the name of a variable the script already uses' {
+        # Controls become script variables of the same name, so a clash silently replaces the script's own data
+        $names = $script:ControlNames
+        $names.Count | Should -BeGreaterThan 20
+        foreach ($n in $names) {
+            $taken = Get-Variable -Name $n -ValueOnly -ErrorAction SilentlyContinue
+            $xaml | Should -Match ('x:Name="{0}"' -f $n)
+            ($null -eq $taken -or $taken -is [System.Windows.DependencyObject]) | Should -BeTrue -Because "the $n control would overwrite the script's `$$n"
+        }
+    }
+    It 'keeps the list of apps to close as a set of names' {
+        $script:CloseList.GetType().Name | Should -Match 'HashSet'
+        { $script:CloseList.Contains('Spotify') } | Should -Not -Throw
+    }
+    It 'gives no color the name of a style' {
+        $styles = [regex]::Matches($xaml, 'x:Key="(\w+)"') | ForEach-Object { $_.Groups[1].Value }
+        foreach ($k in (Get-ThemePalette $DefaultTheme).Keys) { $styles | Should -Not -Contain $k }
     }
 }
 

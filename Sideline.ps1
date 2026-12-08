@@ -1851,7 +1851,7 @@ $xaml = @'
                 </Grid>
               </Border>
               <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl x:Name="CloseList" Margin="0,0,10,0">
+                <ItemsControl x:Name="SideList" Margin="0,0,10,0">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" Cursor="Hand" Focusable="False" ToolTip="{Binding Subtitle}">
@@ -1978,20 +1978,29 @@ $xaml = @'
 </Window>
 '@
 
+# Every control the script talks to. Each becomes a script variable of the same name.
+$script:ControlNames = @(
+    'TitleBar', 'ProfileBtn', 'ThemeBtn', 'SettingsBtn', 'MinBtn', 'CloseBtn', 'HeadText', 'HeadAccent', 'HeadJoin', 'HeadAccent2',
+    'RamStaysCol', 'RamFreedCol', 'RamFreeCol', 'RamStaysText', 'RamFreedText', 'RamFreeText',
+    'VramRow', 'VramStaysCol', 'VramFreedCol', 'VramFreeCol', 'VramStaysText', 'VramFreedText', 'VramFreeText',
+    'KeepCount', 'Placeholder', 'SearchBox', 'RefreshBtn', 'AllBtn', 'KeepList', 'KeepEmpty',
+    'CloseCount', 'NoneBtn', 'SideList', 'CloseEmpty', 'StatusDot', 'StatusText', 'RestoreBtn', 'EnterBtn',
+    'MenuPopup', 'MenuPanel',
+    'Dialog', 'DialogTitle', 'DialogText', 'DialogInputWrap', 'DialogInput', 'DialogCancel', 'DialogOk'
+)
+
 # Builds the window from the XAML, paints it with the saved theme and wires up every control.
 # Kept apart from the start-up code below so tools\screenshot.ps1 can build the same window.
 function Initialize-Window {
     $script:window = [Windows.Markup.XamlReader]::Parse($xaml)
 
-    foreach ($n in 'TitleBar', 'ProfileBtn', 'ThemeBtn', 'SettingsBtn', 'MinBtn', 'CloseBtn', 'HeadText', 'HeadAccent', 'HeadJoin', 'HeadAccent2',
-                   'RamStaysCol', 'RamFreedCol', 'RamFreeCol', 'RamStaysText', 'RamFreedText', 'RamFreeText',
-                   'VramRow', 'VramStaysCol', 'VramFreedCol', 'VramFreeCol', 'VramStaysText', 'VramFreedText', 'VramFreeText',
-                   'KeepCount', 'Placeholder', 'SearchBox', 'RefreshBtn', 'AllBtn', 'KeepList', 'KeepEmpty',
-                   'CloseCount', 'NoneBtn', 'CloseList', 'CloseEmpty', 'StatusDot', 'StatusText', 'RestoreBtn', 'EnterBtn',
-                   'MenuPopup', 'MenuPanel',
-                   'Dialog', 'DialogTitle', 'DialogText', 'DialogInputWrap', 'DialogInput', 'DialogCancel', 'DialogOk') {
+    foreach ($n in $script:ControlNames) {
         $control = $script:window.FindName($n)
         if (-not $control) { throw "The window is missing its $n control." }
+        # A control must not take the name of something the script already keeps (the right-hand list was
+        # once named CloseList, which replaced the profile's set of app names and left both lists empty).
+        $taken = Get-Variable -Name $n -Scope Script -ValueOnly -ErrorAction SilentlyContinue
+        if ($null -ne $taken -and $taken -isnot [System.Windows.DependencyObject]) { throw "The $n control's name is already used by the script." }
         Set-Variable -Name $n -Value $control -Scope Script
     }
 
@@ -1999,7 +2008,7 @@ function Initialize-Window {
 
     # left list: apps that keep running, narrowed by the search box. Right list: apps picked to sideline.
     $KeepList.ItemsSource  = $script:KeepView
-    $CloseList.ItemsSource = $script:CloseView
+    $SideList.ItemsSource = $script:CloseView
     $script:KeepView.Filter = [Predicate[object]] {
         param($o)
         if ($o.Selected) { return $false }
