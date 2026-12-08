@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Restore options
+- **Close only:** a per-app chip that closes the app without adding it to the snapshot, so Restore leaves it closed. It's saved as `NoRestore` in settings.json.
+- **Restore minimized:** a checkbox next to Restore. Apps are started with a minimized hint, then new windows from restored apps' folders are minimized once each for 20 seconds. It's saved as `RestoreMinimized`.
+
 ### Windows app
 - `Sideline.exe` launcher with its own icon. It starts the script with no console window and passes arguments through.
 - Installer (Inno Setup): per-user install with no admin prompt, a Start menu entry, an optional desktop shortcut, optional start minimized at sign-in, and an uninstaller that asks before deleting settings.

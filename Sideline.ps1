@@ -38,6 +38,7 @@ using System.Runtime.InteropServices;
 namespace Sideline {
     public class AppItem : INotifyPropertyChanged {
         private bool _selected;
+        private bool _noRestore;
         public string Name { get; set; }
         public string Title { get; set; }
         public string Subtitle { get; set; }
@@ -55,6 +56,17 @@ namespace Sideline {
                 }
             }
         }
+        // Close this app but leave it out of the snapshot, so Restore doesn't bring it back
+        public bool NoRestore {
+            get { return _noRestore; }
+            set {
+                if (_noRestore != value) {
+                    _noRestore = value;
+                    var h = PropertyChanged;
+                    if (h != null) h(this, new PropertyChangedEventArgs("NoRestore"));
+                }
+            }
+        }
         public event PropertyChangedEventHandler PropertyChanged;
     }
     public static class Native {
@@ -65,6 +77,52 @@ namespace Sideline {
         [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsProc cb, IntPtr lParam);
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
         [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr w, IntPtr l);
+
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
+        [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
+        [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hWnd, uint cmd);
+        [DllImport("user32.dll")] private static extern int GetWindowTextLength(IntPtr hWnd);
+        [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool QueryFullProcessImageName(IntPtr h, uint flags, System.Text.StringBuilder name, ref uint size);
+
+        private static string ProcessPath(uint pid) {
+            IntPtr h = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, false, pid);
+            if (h == IntPtr.Zero) return null;
+            try {
+                var sb = new System.Text.StringBuilder(1024);
+                uint size = (uint)sb.Capacity;
+                return QueryFullProcessImageName(h, 0, sb, ref size) ? sb.ToString() : null;
+            } finally { CloseHandle(h); }
+        }
+
+        // Minimize visible, titled, unowned top-level windows whose process runs from one of the given
+        // folders. Each window is minimized once (tracked in 'seen'), so the user can restore it.
+        public static int MinimizeWindowsFrom(string[] folders, System.Collections.Generic.HashSet<long> seen) {
+            int count = 0;
+            var paths = new System.Collections.Generic.Dictionary<uint, string>();
+            EnumWindows(delegate (IntPtr h, IntPtr l) {
+                if (seen.Contains(h.ToInt64())) return true;
+                if (!IsWindowVisible(h) || IsIconic(h) || GetWindow(h, 4 /* GW_OWNER */) != IntPtr.Zero) return true;
+                if (GetWindowTextLength(h) == 0) return true;
+                uint pid;
+                GetWindowThreadProcessId(h, out pid);
+                string path;
+                if (!paths.TryGetValue(pid, out path)) { path = ProcessPath(pid); paths[pid] = path; }
+                if (path == null) return true;
+                foreach (string f in folders) {
+                    if (path.StartsWith(f, StringComparison.OrdinalIgnoreCase)) {
+                        seen.Add(h.ToInt64());
+                        ShowWindow(h, 7 /* SW_SHOWMINNOACTIVE */);
+                        count++;
+                        break;
+                    }
+                }
+                return true;
+            }, IntPtr.Zero);
+            return count;
+        }
 
         // Politely ask a process to quit: post WM_CLOSE to every top-level window it owns,
         // including the hidden ones that tray apps use. Same thing `taskkill` (without /f) does.
@@ -157,6 +215,8 @@ $script:FirstRun   = -not ($saved -and $saved.PSObject.Properties['CloseList'])
 $script:CloseList  = New-NameSet $(if ($script:FirstRun) { $DefaultClose } else { $saved.CloseList })
 $script:NeverClose = New-NameSet $(if ($saved -and $saved.PSObject.Properties['NeverClose']) { $saved.NeverClose })
 $script:AllowClose = New-NameSet $(if ($saved -and $saved.PSObject.Properties['AllowClose']) { $saved.AllowClose })
+$script:NoRestore  = New-NameSet $(if ($saved -and $saved.PSObject.Properties['NoRestore']) { $saved.NoRestore })
+$script:RestoreMinimized = [bool]($saved -and $saved.PSObject.Properties['RestoreMinimized'] -and $saved.RestoreMinimized)
 
 # Everything hidden from the list and never closed: Windows bits, the built-in protected list and
 # the user's own NeverClose list, minus anything the user explicitly allowed.
@@ -170,6 +230,8 @@ function Save-Settings {
         CloseList  = @($script:CloseList)
         NeverClose = @($script:NeverClose)
         AllowClose = @($script:AllowClose)
+        NoRestore  = @($script:NoRestore)
+        RestoreMinimized = $script:RestoreMinimized
     }) $SettingsFile
 }
 
@@ -417,7 +479,8 @@ function Load-Apps {
         $item.MemMB    = $mb
         $item.MemText  = Format-Size $mb
         $item.Icon     = Get-AppIcon $path
-        $item.Selected = $script:CloseList.Contains($n)
+        $item.Selected  = $script:CloseList.Contains($n)
+        $item.NoRestore = $script:NoRestore.Contains($n)
         $item
     }
 
@@ -425,6 +488,11 @@ function Load-Apps {
     foreach ($i in @($list | Sort-Object -Property MemMB -Descending)) {
         $i.add_PropertyChanged({
             param($s, $e)
+            if ($e.PropertyName -eq 'NoRestore') {
+                if ($s.NoRestore) { [void]$script:NoRestore.Add($s.Name) } else { [void]$script:NoRestore.Remove($s.Name) }
+                Save-Settings
+                return
+            }
             if ($s.Selected) { [void]$script:CloseList.Add($s.Name) } else { [void]$script:CloseList.Remove($s.Name) }
             Save-Settings
             Update-Summary
@@ -446,6 +514,7 @@ function Start-Sideline {
     $names = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     foreach ($t in $targets) { [void]$names.Add($t.Name) }
     $script:LastFreed = ($targets | Measure-Object -Property MemMB -Sum).Sum
+    $script:LastNoRestore = @($targets | Where-Object { $script:NoRestore.Contains($_.Name) }).Count
 
     # 1) Snapshot how to relaunch each app (only the "root" process of each app)
     $procs = Get-SessionProcesses
@@ -463,6 +532,7 @@ function Start-Sideline {
         if (-not $names.Contains($n)) { continue }
         $par = $byPid[[int]$p.ParentProcessId]
         if ($par -and $names.Contains((Get-BaseName $par))) { continue }   # launched by another app we're closing
+        if ($script:NoRestore.Contains($n)) { continue }                     # close it, but don't bring it back
         if (@($entries | Where-Object { $_.Path -eq $p.ExecutablePath }).Count) { continue }
         $title = ($targets | Where-Object { $_.Name -eq $n } | Select-Object -First 1).Title
         $entry = [pscustomobject]@{
@@ -533,6 +603,7 @@ function Complete-Close {
 
     $script:Busy = $false
     $msg  = "Apps sidelined. Freed about $(Format-Size $script:LastFreed)."
+    if ($script:LastNoRestore) { $msg += " $($script:LastNoRestore) won't come back on Restore." }
     $kind = 'ok'
     if ($waiting.Count) { $msg += " Waiting on you: $(@($waiting) -join ', ') (unsaved work?)."; $kind = 'warn' }
     if ($denied.Count)  { $msg += " Couldn't close $(@($denied) -join ', ') - try Run as admin."; $kind = 'warn' }
@@ -575,7 +646,36 @@ function Start-App([string]$file, [string]$arguments) {
     if ($script:IsAdmin) { Start-Unelevated $file $arguments $wd; return }
     $sp = @{ FilePath = $file; WorkingDirectory = $wd; ErrorAction = 'Stop' }
     if ($arguments) { $sp.ArgumentList = $arguments }
+    if ($script:RestoreMinimized) { $sp.WindowStyle = 'Minimized' }   # a hint; the watcher below does the rest
     Start-Process @sp
+}
+
+# "Restore minimized": many apps ignore the minimized hint or open a splash or login window later,
+# so for a while after a restore, any new window from a restored app's folder gets minimized once.
+function Start-MinimizeWatch([string[]]$folders, [int]$seconds = 20) {
+    $folders = @($folders | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') + '\' } |
+        Where-Object { $_.Length -gt 3 } | Select-Object -Unique)   # never a whole drive
+    if (-not $folders.Count) { return }
+    $script:MinFolders  = [string[]]$folders
+    $script:MinSeen     = New-Object 'System.Collections.Generic.HashSet[long]'
+    $script:MinDeadline = (Get-Date).AddSeconds($seconds)
+    if (-not $script:MinTimer) {
+        $script:MinTimer = New-Object System.Windows.Threading.DispatcherTimer
+        $script:MinTimer.Interval = [TimeSpan]::FromMilliseconds(400)
+        $script:MinTimer.add_Tick({
+            if ((Get-Date) -gt $script:MinDeadline) { $script:MinTimer.Stop(); return }
+            try { [void][Sideline.Native]::MinimizeWindowsFrom($script:MinFolders, $script:MinSeen) } catch {}
+        })
+    }
+    $script:MinTimer.Start()
+}
+
+# The folder whose processes belong to a restored app (the launcher's folder for Squirrel apps,
+# since their windows come from the versioned app-x.y.z subfolder)
+function Get-AppFolder($a) {
+    if ($a.PSObject.Properties['LauncherPath'] -and $a.LauncherPath) { return (Split-Path -Parent $a.LauncherPath) }
+    if ($a.Path) { return (Split-Path -Parent $a.Path) }
+    return $null
 }
 
 # Start one snapshot entry. Tries the exe it was closed from, then a stable launcher saved with it
@@ -617,6 +717,10 @@ function Restore-Apps {
         Set-Status ("Back to normal. Restored {0} app{1}." -f $ok, $(if ($ok -eq 1) { '' } else { 's' })) 'ok'
     }
     Update-Mode
+    if ($script:RestoreMinimized) {
+        $started = @($apps | Where-Object { $failed -notcontains $_ })
+        Start-MinimizeWatch @($started | ForEach-Object { Get-AppFolder $_ })
+    }
     Invoke-Later 3000 { Load-Apps; Update-Stats }
     Invoke-Later 20000 { Remove-TempLinks 15 }
 }
@@ -917,6 +1021,7 @@ $xaml = @'
                               <ColumnDefinition Width="*"/>
                               <ColumnDefinition Width="Auto"/>
                               <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <Border Width="36" Height="36" CornerRadius="9" Background="#1C2030">
                               <Image Source="{Binding Icon}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -929,7 +1034,37 @@ $xaml = @'
                             </StackPanel>
                             <TextBlock Grid.Column="2" Text="{Binding MemText}" Foreground="#8A90A2" FontSize="12.5"
                                        VerticalAlignment="Center" Margin="0,0,14,0"/>
-                            <Border x:Name="track" Grid.Column="3" Width="42" Height="24" CornerRadius="12"
+                            <ToggleButton x:Name="restoreToggle" Grid.Column="3" Visibility="Collapsed" Margin="0,0,10,0"
+                                          IsChecked="{Binding NoRestore, Mode=TwoWay}" Cursor="Hand" Focusable="False"
+                                          VerticalAlignment="Center">
+                              <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                  <Border x:Name="chip" CornerRadius="7" Padding="7,4" Background="#1C2030"
+                                          ToolTip="Will come back on Restore. Click to close it without bringing it back.">
+                                    <StackPanel Orientation="Horizontal">
+                                      <TextBlock x:Name="glyph" Text="&#xE72C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                 FontSize="11" Foreground="#8A90A2" VerticalAlignment="Center"/>
+                                      <TextBlock x:Name="label" Text="Restore" FontSize="11" Foreground="#8A90A2"
+                                                 Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                  </Border>
+                                  <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                      <Setter TargetName="chip" Property="Background" Value="#262A38"/>
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="True">
+                                      <Setter TargetName="glyph" Property="Text" Value="&#xE711;"/>
+                                      <Setter TargetName="glyph" Property="Foreground" Value="#FFB547"/>
+                                      <Setter TargetName="label" Property="Text" Value="Close only"/>
+                                      <Setter TargetName="label" Property="Foreground" Value="#FFB547"/>
+                                      <Setter TargetName="chip" Property="ToolTip"
+                                              Value="Closes but won't come back on Restore. Click to restore it again."/>
+                                    </Trigger>
+                                  </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                              </ToggleButton.Template>
+                            </ToggleButton>
+                            <Border x:Name="track" Grid.Column="4" Width="42" Height="24" CornerRadius="12"
                                     Background="#262A38" VerticalAlignment="Center">
                               <Ellipse x:Name="knob" Width="16" Height="16" Fill="#7E8497"
                                        HorizontalAlignment="Left" Margin="4,0,0,0"/>
@@ -946,6 +1081,7 @@ $xaml = @'
                             <Setter TargetName="knob" Property="Fill" Value="White"/>
                             <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
                             <Setter TargetName="knob" Property="Margin" Value="0,0,4,0"/>
+                            <Setter TargetName="restoreToggle" Property="Visibility" Value="Visible"/>
                           </Trigger>
                         </ControlTemplate.Triggers>
                       </ControlTemplate>
@@ -978,6 +1114,30 @@ $xaml = @'
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
           <Button x:Name="ShortcutBtn" Style="{StaticResource Ghost}" Content="Add desktop shortcut" VerticalAlignment="Center"/>
+          <CheckBox x:Name="RestoreMinBox" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Margin="0,0,12,0" Cursor="Hand" Focusable="False"
+                    ToolTip="Minimize the windows that restored apps open, for 20 seconds after Restore">
+            <CheckBox.Template>
+              <ControlTemplate TargetType="CheckBox">
+                <StackPanel Orientation="Horizontal" Background="Transparent">
+                  <TextBlock x:Name="box" Text="&#xE739;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                             Foreground="#6B7183" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="txt" Text="Restore minimized" FontSize="12.5" Foreground="#9AA0B2"
+                             Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="box" Property="Text" Value="&#xE73A;"/>
+                    <Setter TargetName="box" Property="Foreground" Value="#7C5CFF"/>
+                    <Setter TargetName="txt" Property="Foreground" Value="#E8EAF0"/>
+                  </Trigger>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="txt" Property="Foreground" Value="#E8EAF0"/>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </CheckBox.Template>
+          </CheckBox>
           <Button x:Name="RestoreBtn" Grid.Column="2" Style="{StaticResource Btn}" Content="Restore apps" MinWidth="150" Margin="0,0,10,0"/>
           <Button x:Name="EnterBtn" Grid.Column="3" Style="{StaticResource Primary}" Content="Sideline apps" MinWidth="170"/>
         </Grid>
@@ -995,7 +1155,7 @@ try {
     foreach ($n in 'TitleBar', 'AdminBtn', 'MinBtn', 'CloseBtn', 'ModePill', 'ModeDot', 'ModeText', 'ModeDetail',
                    'RamValue', 'RamBar', 'VramValue', 'VramBar', 'FreeValue', 'FreeSub', 'Placeholder', 'SearchBox',
                    'AllBtn', 'NoneBtn', 'RefreshBtn', 'AppList', 'EmptyText', 'StatusDot', 'StatusText',
-                   'ShortcutBtn', 'RestoreBtn', 'EnterBtn') {
+                   'ShortcutBtn', 'RestoreMinBox', 'RestoreBtn', 'EnterBtn') {
         Set-Variable -Name $n -Value $window.FindName($n) -Scope Script
     }
 
@@ -1027,6 +1187,9 @@ try {
     $RefreshBtn.add_Click({ Invoke-Safe { Load-Apps; Update-Stats; Set-Status 'List refreshed.' } })
 
     # actions
+    $RestoreMinBox.IsChecked = $script:RestoreMinimized
+    $RestoreMinBox.add_Click({ $script:RestoreMinimized = [bool]$RestoreMinBox.IsChecked; Save-Settings })
+
     $EnterBtn.add_Click({    Invoke-Safe { Start-Sideline } })
     $RestoreBtn.add_Click({  Invoke-Safe { Restore-Apps } })
     $ShortcutBtn.add_Click({ Invoke-Safe { New-DesktopShortcut } })

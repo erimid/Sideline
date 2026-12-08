@@ -20,6 +20,10 @@ hit **Sideline apps**, and it closes them and shows how much memory you got back
   Only apps that are still running after a few seconds are ended. Apps showing a window (for example
   a "save changes?" prompt) are left alone, and the status line tells you.
 - Restores everything from the snapshot. Apps that can't be started stay in the snapshot so you can try again.
+- **Close only:** switch an app's **Restore** chip to **Close only**, and it's closed but not brought back.
+  This is handy for updaters and launchers you never wanted running anyway.
+- **Restore minimized:** tick it next to the Restore button, and windows that restored apps open in the next
+  20 seconds are minimized. That covers launchers, login windows and splash screens.
 
 ## What it will never close
 
@@ -81,11 +85,15 @@ Everything is stored in `%APPDATA%\Sideline`:
   "Version": 1,
   "CloseList": ["Discord", "Steam", "Spotify"],
   "NeverClose": ["MyImportantTool"],
-  "AllowClose": ["python"]
+  "AllowClose": ["python"],
+  "NoRestore": ["EpicGamesLauncher"],
+  "RestoreMinimized": true
 }
 ```
 
 - **NeverClose:** extra apps to hide and never close. Use the exe name without `.exe`.
+- **NoRestore:** apps that are closed but not brought back. The **Close only** chip in the app sets this.
+- **RestoreMinimized:** the **Restore minimized** checkbox.
 - **AllowClose:** built-in protected apps you *do* want to be able to close. Windows processes
   can't be allowed.
 
