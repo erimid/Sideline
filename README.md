@@ -7,28 +7,32 @@ Close background apps before running local AI or a game, then put them all back 
 
 ![Sideline in its six color themes](docs/screenshots/themes.png)
 
-Sideline is a single PowerShell script with a small window. You switch on the apps you want gone,
-hit **Sideline apps**, and it closes them and shows how much memory you got back. When you're done,
+Sideline is a single PowerShell script with one window and two lists: apps that keep running on the left, apps to
+sideline on the right. Click an app to move it across, hit **Sideline apps**, and it closes them and shows how much
+memory you got back. When you're done,
 **Restore** starts them again, even after a reboot.
 
 ## What it does
 
 - **Profiles:** AI and Gaming to start with, each remembering its own apps. The Gaming profile leaves game
-  launchers, Discord and overlays alone. Click **+ New** to add your own, and right-click a profile to rename or delete it.
-- Lists the apps running in your Windows session, biggest memory users first. Each app shows its RAM and,
-  on any GPU (NVIDIA, AMD or Intel), its dedicated VRAM, using the same counters as Task Manager.
-- Remembers which apps you switched on.
+  launchers, Discord and overlays alone. The profile button in the title bar switches between them and lets you add,
+  rename or delete one.
+- Lists the apps running in your Windows session, biggest memory users first, in compact rows with **RAM** and
+  **VRAM** columns. VRAM works on any GPU (NVIDIA, AMD or Intel), using the same counters as Task Manager.
+- Two bars at the top show RAM and VRAM as what stays in use, what sidelining will free, and what's free already.
+- Remembers which apps you put in the sidelining list.
 - Before closing anything, saves a snapshot of how to start each app again.
 - Closes apps politely first. Windowed apps get their window closed, and tray apps are asked to quit.
   Only apps that are still running after a few seconds are ended. Apps showing a window (for example
   a "save changes?" prompt) are left alone, and the status line tells you.
 - Restores everything from the snapshot. Apps that can't be started stay in the snapshot so you can try again.
-- **Close only:** switch an app's **Restore** chip to **Close only**, and it's closed but not brought back.
+- **Stays closed:** click an app's **Comes back** chip in the sidelining list to change it to **Stays closed**, and it's
+  closed but not brought back.
   This is handy for updaters and launchers you never wanted running anyway.
 - **Restore minimized:** switch on **Restore apps minimized** in the settings menu (the gear), and windows that
   restored apps open in the next 20 seconds are minimized. That covers launchers, login windows and splash screens.
-- **Color themes:** the palette button in the title bar switches between Midnight, Graphite, Ember and Forest (dark),
-  Daylight and Sand (light), or **Match Windows**, which follows your Windows light or dark setting.
+- **Color themes:** the palette button in the title bar switches between Midnight (the default), Graphite, Ember and
+  Forest (dark), Daylight and Sand (light), or **Match Windows**, which follows your Windows light or dark setting.
 
 ## What it will never close
 
@@ -99,7 +103,7 @@ Everything is stored in `%APPDATA%\Sideline`:
 
 | File | What it is |
 | --- | --- |
-| `settings.json` | Which apps are switched on, plus your protection lists |
+| `settings.json` | Which apps are in each profile's sidelining list, plus your protection lists |
 | `snapshot.json` | The apps waiting to be restored (only while Sideline is on) |
 | `activity.log` | What command-line runs did |
 | `error.log` | Errors, if any |
@@ -122,7 +126,7 @@ Everything is stored in `%APPDATA%\Sideline`:
 ```
 
 - **NeverClose:** extra apps to hide and never close. Use the exe name without `.exe`.
-- **NoRestore:** apps that are closed but not brought back. The **Close only** chip in the app sets this.
+- **NoRestore:** apps that are closed but not brought back. The **Stays closed** chip in the app sets this.
 - **RestoreMinimized:** **Restore apps minimized** in the settings menu.
 - **Theme:** the color theme from the palette button: `Midnight`, `Graphite`, `Ember`, `Forest`, `Daylight`, `Sand`,
   or `Auto` to match Windows.

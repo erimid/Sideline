@@ -3,12 +3,15 @@
 ## Unreleased
 
 ### New look
-- **Color themes:** Midnight, Graphite, Ember and Forest (dark), Daylight and Sand (light), and **Match Windows**. Pick one from the palette button in the title bar. It's saved as `Theme` in settings.json.
-- **New layout:** one status card for the current state, RAM and VRAM. Profiles are tabs. The amount you'll free sits in the bottom bar next to the two actions.
+- **Two lists:** apps that keep running on the left, apps to sideline on the right. Click an app to move it to the other side. **Sideline all** and **Keep all running** move everything at once.
+- **Compact rows with columns:** each list has labeled APP, RAM and VRAM columns, and rows are about a third shorter, so many more apps fit without scrolling.
+- **Memory bars:** RAM and VRAM each show what stays in use, what sidelining will free, and what's free already. The headline says how much you get back.
+- **Color themes:** Midnight (dark, the default), Graphite, Ember and Forest (dark), Daylight and Sand (light), and **Match Windows**. Pick one from the palette button in the title bar. It's saved as `Theme` in settings.json.
 - **The highlighted button is the next step:** **Sideline apps** normally, **Restore** while apps are sidelined.
+- **Profile button:** profiles moved from a row of pills to one button in the title bar, with new, rename and delete in its menu.
 - **Settings menu (the gear):** Restore apps minimized, Add desktop shortcut, Open settings folder and Restart as administrator moved here.
+- The **Close only** chip is now **Comes back** / **Stays closed**, in an "On restore" column.
 - New profile, rename and delete ask inside the window, in the current theme, instead of in separate Windows boxes. Enter accepts and Esc cancels.
-- The empty list says why it's empty, and **All** / **None** are now **Select all** / **Clear**.
 - `tools/screenshot.ps1` renders the window in every theme with made-up apps. CI runs it and uploads the images.
 
 ### VRAM

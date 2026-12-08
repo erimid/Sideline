@@ -122,17 +122,21 @@ Describe 'Themes' {
     It 'keeps text readable in every theme' {
         foreach ($name in $script:Themes.Keys) {
             $p = Get-ThemePalette $name
-            Get-ContrastRatio $p.Text $p.Surface         | Should -BeGreaterThan 7   -Because "$name text on cards"
-            Get-ContrastRatio $p.Text $p.Win             | Should -BeGreaterThan 7   -Because "$name text on the window"
-            Get-ContrastRatio $p.TextMuted $p.Surface    | Should -BeGreaterThan 4.5 -Because "$name muted text on cards"
-            Get-ContrastRatio $p.TextMuted $p.AccentSoft | Should -BeGreaterThan 4.5 -Because "$name muted text on a selected row"
-            Get-ContrastRatio $p.TextFaint $p.Surface    | Should -BeGreaterThan 4   -Because "$name faint text on cards"
-            Get-ContrastRatio $p.TextFaint $p.Win        | Should -BeGreaterThan 4   -Because "$name faint text on the window"
-            Get-ContrastRatio $p.OnAccent $p.Accent      | Should -BeGreaterThan 3   -Because "$name button text"
-            Get-ContrastRatio $p.OnAccent $p.Accent2     | Should -BeGreaterThan 3   -Because "$name button text"
-            Get-ContrastRatio $p.Ok $p.OkSoft            | Should -BeGreaterThan 4   -Because "$name sidelined badge"
-            foreach ($k in 'Ok', 'Warn', 'Err', 'Info') {
-                Get-ContrastRatio $p[$k] $p.Surface      | Should -BeGreaterThan 4.5 -Because "$name $k on cards"
+            Get-ContrastRatio $p.Text $p.Surface             | Should -BeGreaterThan 7   -Because "$name text in the left list"
+            Get-ContrastRatio $p.Text $p.Win                 | Should -BeGreaterThan 7   -Because "$name text on the window"
+            Get-ContrastRatio $p.Text $p.Hover               | Should -BeGreaterThan 7   -Because "$name text on a hovered row"
+            Get-ContrastRatio $p.TextMuted $p.Surface        | Should -BeGreaterThan 4.5 -Because "$name muted text in the left list"
+            Get-ContrastRatio $p.TextMuted $p.Surface2       | Should -BeGreaterThan 4.5 -Because "$name search hint"
+            Get-ContrastRatio $p.TextMuted $p.Win            | Should -BeGreaterThan 4.5 -Because "$name status text"
+            Get-ContrastRatio $p.OnInk $p.Ink                | Should -BeGreaterThan 7   -Because "$name main button and in-use bar"
+            Get-ContrastRatio $p.OnAccent $p.Accent          | Should -BeGreaterThan 4.5 -Because "$name text in the sidelining list"
+            Get-ContrastRatio $p.OnAccent $p.AccentHover     | Should -BeGreaterThan 4.5 -Because "$name text on a hovered sidelining row"
+            Get-ContrastRatio $p.OnAccentMuted $p.Accent     | Should -BeGreaterThan 4.5 -Because "$name muted text in the sidelining list"
+            Get-ContrastRatio $p.AccentText $p.Win           | Should -BeGreaterThan 4.5 -Because "$name headline number"
+            Get-ContrastRatio $p.AccentText $p.Surface       | Should -BeGreaterThan 4.5 -Because "$name Sideline all link"
+            Get-ContrastRatio $p.AccentText $p.AccentSoft    | Should -BeGreaterThan 4.5 -Because "$name sideline arrow"
+            foreach ($k in 'Ok', 'Warn', 'Err') {
+                Get-ContrastRatio $p[$k] $p.Win              | Should -BeGreaterThan 3   -Because "$name $k status dot"
             }
         }
     }
@@ -164,7 +168,7 @@ Describe 'Themes' {
         foreach ($name in $script:Themes.Keys) {
             $p = Get-ThemePalette $name
             foreach ($k in $asked) {
-                if ($k -ne 'AccentBrush') { $p.ContainsKey($k) | Should -BeTrue -Because "$name needs a $k color" }
+                $p.ContainsKey($k) | Should -BeTrue -Because "$name needs a $k color"
             }
         }
     }
@@ -186,7 +190,7 @@ Describe 'Window layout' {
         [regex]::Matches($xaml, '#[0-9A-Fa-f]{6,8}\b').Count | Should -Be 0
     }
     It 'names every control the script looks up' {
-        foreach ($n in 'ThemeBtn', 'SettingsBtn', 'ProfileBar', 'AppList', 'RestoreBtn', 'EnterBtn', 'MenuPopup', 'MenuPanel', 'Dialog', 'DialogInput') {
+        foreach ($n in 'ProfileBtn', 'ThemeBtn', 'SettingsBtn', 'KeepList', 'CloseList', 'RestoreBtn', 'EnterBtn', 'MenuPopup', 'MenuPanel', 'Dialog', 'DialogInput') {
             $xaml | Should -Match ('x:Name="{0}"' -f $n)
         }
     }
@@ -198,5 +202,20 @@ Describe 'Profile names' {
     }
     It 'rejects an empty name' {
         Get-CleanProfileName '   ' | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'Memory bars' {
+    It 'formats megabytes as gigabytes' {
+        Format-GB 6963 | Should -Be ('{0:N1} GB' -f 6.8)
+    }
+    It 'knows singular from plural' {
+        Get-Plural 1 | Should -Be ''
+        Get-Plural 9 | Should -Be 's'
+    }
+    It 'keeps the two lists as separate views of the same apps' {
+        $script:KeepView  | Should -Not -BeNullOrEmpty
+        $script:CloseView | Should -Not -BeNullOrEmpty
+        [object]::ReferenceEquals($script:KeepView, $script:CloseView) | Should -BeFalse
     }
 }

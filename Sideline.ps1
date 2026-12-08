@@ -275,33 +275,33 @@ function New-NameSet($names) {
 }
 
 # ---------------------------------------------------------------- themes
-# A theme is a short list of base colors. The softer tints (hover, selected row, status pills) are
+# A theme is a short list of base colors. The in-between tints (hover, lines on the colored list) are
 # mixed from them in Get-ThemePalette. Add a theme here and it shows up in the picker.
 $script:Themes = [ordered]@{
-    Midnight = @{ Dark = $true;  Win = '#0D0F15'; Surface = '#151822'; Surface2 = '#1E2231'; Stroke = '#272C3D'
-                  Text = '#F2F4F8'; TextMuted = '#A7ADBE'; TextFaint = '#7C8296'
-                  Accent = '#7C5CFF'; Accent2 = '#1583E9'; OnAccent = '#FFFFFF'
-                  Ok = '#3DDC97'; Warn = '#FFB547'; Err = '#FF5C7A'; Info = '#5FA8FF'; Track = '#2B3042'; Knob = '#8A90A2' }
-    Graphite = @{ Dark = $true;  Win = '#111213'; Surface = '#1A1B1D'; Surface2 = '#242628'; Stroke = '#303236'
-                  Text = '#F1F1F2'; TextMuted = '#A8AAAE'; TextFaint = '#7E8187'
-                  Accent = '#2DD4BF'; Accent2 = '#38BDF8'; OnAccent = '#06211E'
-                  Ok = '#4ADE80'; Warn = '#FBBF24'; Err = '#F87171'; Info = '#7DD3FC'; Track = '#323438'; Knob = '#8D9096' }
-    Ember    = @{ Dark = $true;  Win = '#140E0D'; Surface = '#1E1513'; Surface2 = '#2A1D1A'; Stroke = '#3A2824'
-                  Text = '#FAF0EC'; TextMuted = '#C2A9A1'; TextFaint = '#957C75'
-                  Accent = '#E5531F'; Accent2 = '#DB2763'; OnAccent = '#FFFFFF'
-                  Ok = '#5ED69A'; Warn = '#FFC15A'; Err = '#FF6B6B'; Info = '#FFA36B'; Track = '#40302B'; Knob = '#9A827B' }
-    Forest   = @{ Dark = $true;  Win = '#0B1210'; Surface = '#121C19'; Surface2 = '#1A2723'; Stroke = '#24352F'
-                  Text = '#ECF5F1'; TextMuted = '#9DB5AC'; TextFaint = '#728A81'
-                  Accent = '#34D399'; Accent2 = '#A3E635'; OnAccent = '#062016'
-                  Ok = '#6EE7B7'; Warn = '#FCD34D'; Err = '#FB7185'; Info = '#5EEAD4'; Track = '#293B35'; Knob = '#84998F' }
-    Daylight = @{ Dark = $false; Win = '#F3F5FA'; Surface = '#FFFFFF'; Surface2 = '#EDF0F7'; Stroke = '#DCE1ED'
-                  Text = '#161A26'; TextMuted = '#515A70'; TextFaint = '#6B748C'
-                  Accent = '#5B4BEA'; Accent2 = '#1877E0'; OnAccent = '#FFFFFF'
-                  Ok = '#0B7F58'; Warn = '#A85F00'; Err = '#D92D50'; Info = '#1F6FD6'; Track = '#BFC6D6'; Knob = '#FFFFFF' }
-    Sand     = @{ Dark = $false; Win = '#F5EFE6'; Surface = '#FFFCF7'; Surface2 = '#F1E9DC'; Stroke = '#E2D7C5'
-                  Text = '#2A2018'; TextMuted = '#6B5B4B'; TextFaint = '#7A6955'
-                  Accent = '#B8401A'; Accent2 = '#C4640F'; OnAccent = '#FFFFFF'
-                  Ok = '#2F7D4F'; Warn = '#9A5800'; Err = '#C5303E'; Info = '#2D6CA8'; Track = '#CDBFA8'; Knob = '#FFFFFF' }
+    Midnight = @{ Dark = $true;  Win = '#0F1115'; Surface = '#191C23'; Surface2 = '#232730'; Stroke = '#2E333E'
+                  Text = '#F2F4F8'; TextMuted = '#A7ADBA'; Ink = '#F2F4F8'; OnInk = '#12141A'
+                  Accent = '#5B3FE0'; OnAccent = '#FFFFFF'; AccentText = '#A594FF'
+                  Ok = '#3DDC97'; Warn = '#FFB547'; Err = '#FF5C7A' }
+    Daylight = @{ Dark = $false; Win = '#ECEEF1'; Surface = '#FFFFFF'; Surface2 = '#F1F3F5'; Stroke = '#D9DDE3'
+                  Text = '#12141A'; TextMuted = '#4E5665'; Ink = '#12141A'; OnInk = '#FFFFFF'
+                  Accent = '#5B3FE0'; OnAccent = '#FFFFFF'; AccentText = '#5B3FE0'
+                  Ok = '#1B8A4B'; Warn = '#9A5800'; Err = '#C5303E' }
+    Sand     = @{ Dark = $false; Win = '#EFE8DC'; Surface = '#FFFCF7'; Surface2 = '#F3ECE0'; Stroke = '#DDD1BD'
+                  Text = '#2A2018'; TextMuted = '#655545'; Ink = '#2A2018'; OnInk = '#FFFCF7'
+                  Accent = '#AE3C18'; OnAccent = '#FFFFFF'; AccentText = '#A83A17'
+                  Ok = '#2F7D4F'; Warn = '#9A5800'; Err = '#C5303E' }
+    Graphite = @{ Dark = $true;  Win = '#111213'; Surface = '#1B1C1E'; Surface2 = '#26282B'; Stroke = '#33363A'
+                  Text = '#F1F1F2'; TextMuted = '#A8AAAE'; Ink = '#F1F1F2'; OnInk = '#111213'
+                  Accent = '#2DD4BF'; OnAccent = '#06211E'; AccentText = '#2DD4BF'
+                  Ok = '#4ADE80'; Warn = '#FBBF24'; Err = '#F87171' }
+    Ember    = @{ Dark = $true;  Win = '#140E0D'; Surface = '#1F1614'; Surface2 = '#2B1F1C'; Stroke = '#3B2A26'
+                  Text = '#FAF0EC'; TextMuted = '#C2A9A1'; Ink = '#FAF0EC'; OnInk = '#1F1614'
+                  Accent = '#B5390F'; OnAccent = '#FFFFFF'; AccentText = '#FF8A5C'
+                  Ok = '#5ED69A'; Warn = '#FFC15A'; Err = '#FF6B6B' }
+    Forest   = @{ Dark = $true;  Win = '#0B1210'; Surface = '#131D1A'; Surface2 = '#1B2824'; Stroke = '#263730'
+                  Text = '#ECF5F1'; TextMuted = '#9DB5AC'; Ink = '#ECF5F1'; OnInk = '#0B1210'
+                  Accent = '#34D399'; OnAccent = '#062016'; AccentText = '#34D399'
+                  Ok = '#6EE7B7'; Warn = '#FCD34D'; Err = '#FB7185' }
 }
 $DefaultTheme = 'Midnight'
 $AutoTheme    = 'Auto'   # follows the Windows light / dark app setting
@@ -362,11 +362,12 @@ function Get-ThemePalette([string]$name) {
     $t = $script:Themes[(Resolve-ThemeName $name)]
     $p = @{}
     foreach ($k in $t.Keys) { if ($k -ne 'Dark') { $p[$k] = $t[$k] } }
-    $p.Hover        = Get-BlendedColor $t.Surface2 $t.Text 0.07
-    $p.AccentSoft   = Get-BlendedColor $t.Surface $t.Accent 0.10
-    $p.AccentStroke = Get-BlendedColor $t.Surface $t.Accent 0.55
-    $p.OkSoft       = Get-BlendedColor $t.Surface $t.Ok 0.14
-    $p.Scrim        = if ($t.Dark) { '#B3000000' } else { '#73182030' }
+    $p.Hover         = Get-BlendedColor $t.Surface $t.Text 0.06      # a row under the mouse
+    $p.AccentSoft    = Get-BlendedColor $t.Surface $t.Accent 0.14    # the "sideline" arrow's backing
+    $p.AccentHover   = Get-BlendedColor $t.Accent $t.OnAccent 0.08   # a row under the mouse, in the sidelining list
+    $p.AccentLine    = Get-BlendedColor $t.Accent $t.OnAccent 0.25   # lines and the "keep" arrow, in the sidelining list
+    $p.OnAccentMuted = Get-BlendedColor $t.Accent $t.OnAccent 0.88   # quieter text in the sidelining list
+    $p.Scrim         = if ($t.Dark) { '#B3000000' } else { '#73182030' }
     return $p
 }
 
@@ -386,12 +387,6 @@ function Set-Theme([string]$name) {
         $brush.Freeze()
         $res[$key] = $brush
     }
-    $accent = [System.Windows.Media.LinearGradientBrush]::new(
-        [System.Windows.Media.Color][System.Windows.Media.ColorConverter]::ConvertFromString($script:Palette.Accent),
-        [System.Windows.Media.Color][System.Windows.Media.ColorConverter]::ConvertFromString($script:Palette.Accent2),
-        45.0)
-    $accent.Freeze()
-    $res['AccentBrush'] = $accent
 }
 
 $SettingsVersion = 2
@@ -476,7 +471,10 @@ $script:SearchText = ''
 $script:IconCache  = @{}
 $script:BrushConv  = New-Object System.Windows.Media.BrushConverter
 $script:Items      = New-Object 'System.Collections.ObjectModel.ObservableCollection[object]'
-$script:View       = [System.Windows.Data.CollectionViewSource]::GetDefaultView($script:Items)
+# Two views of the same apps: the ones that keep running (left list) and the ones picked to sideline (right list)
+$script:KeepView   = [System.Windows.Data.ListCollectionView]::new($script:Items)
+$script:CloseView  = [System.Windows.Data.ListCollectionView]::new($script:Items)
+$script:RefreshQueued = $false
 
 # ---------------------------------------------------------------- helpers
 function Get-Brush([string]$hex) { $script:BrushConv.ConvertFromString($hex) }
@@ -659,87 +657,146 @@ function Set-Status([string]$msg, [string]$kind = 'info') {
         try { Add-Content -Path $ActivityLog -Value ("[{0}] {1}" -f (Get-Date -Format s), $msg) } catch {}
         return
     }
-    $key = switch ($kind) { 'ok' { 'Ok' } 'warn' { 'Warn' } 'err' { 'Err' } default { 'TextFaint' } }
+    $key = switch ($kind) { 'ok' { 'Ok' } 'warn' { 'Warn' } 'err' { 'Err' } default { 'TextMuted' } }
     Set-ThemeColor $StatusDot 'Fill' $key
     $StatusText.Text = $msg
 }
 
+# Memory in MB as last measured. Update-Stats fills it in, and the bars are drawn from it.
+$script:Mem = @{ RamUsed = 0.0; RamTotal = 0.0; VramUsed = 0.0; VramTotal = 0.0 }
+
+function Format-GB([double]$mb) { '{0:N1} GB' -f ($mb / 1024) }
+
+function Get-Plural([int]$n) { if ($n -eq 1) { '' } else { 's' } }
+
+# One memory bar: what stays in use, what sidelining would free, and what's free already.
+# $cols and $labels are the bar's three columns and their captions, in that order.
+function Set-MemoryBar($cols, $labels, [double]$used, [double]$total, [double]$freed) {
+    if ($total -le 0) { return }
+    $used  = [Math]::Min([Math]::Max($used, 0), $total)
+    $freed = [Math]::Min([Math]::Max($freed, 0), $used)
+    $parts = @(($used - $freed), $freed, ($total - $used))
+    $texts = @(
+        $(if ($freed -gt 0) { "$(Format-GB $parts[0]) stays in use" } else { "$(Format-GB $parts[0]) in use" }),
+        "$(Format-GB $parts[1]) freed",
+        "$(Format-GB $parts[2]) free now"
+    )
+    for ($i = 0; $i -lt 3; $i++) {
+        $cols[$i].Width  = [System.Windows.GridLength]::new([Math]::Max($parts[$i], 0), [System.Windows.GridUnitType]::Star)
+        $labels[$i].Text = $texts[$i]
+        # a caption needs room: hide it when its slice is under about a tenth of the bar
+        $labels[$i].Visibility = if (($parts[$i] / $total) -ge 0.1) { 'Visible' } else { 'Collapsed' }
+    }
+}
+
+function Update-Bars {
+    if ($script:Headless) { return }
+    $sel  = @($script:Items | Where-Object { $_.Selected })
+    $mb   = [double](($sel | Measure-Object -Property MemMB -Sum).Sum)
+    $vmb  = [double](($sel | Measure-Object -Property VramMB -Sum).Sum)
+    $m = $script:Mem
+    Set-MemoryBar @($RamStaysCol, $RamFreedCol, $RamFreeCol) @($RamStaysText, $RamFreedText, $RamFreeText) $m.RamUsed $m.RamTotal $mb
+    $VramRow.Visibility = if ($m.VramTotal -gt 0) { 'Visible' } else { 'Collapsed' }
+    Set-MemoryBar @($VramStaysCol, $VramFreedCol, $VramFreeCol) @($VramStaysText, $VramFreedText, $VramFreeText) $m.VramUsed $m.VramTotal $vmb
+}
+
+# The headline, the list counts, the bars and the buttons: everything that depends on which apps are picked
 function Update-Summary {
     if ($script:Headless) { return }
     $sel = @($script:Items | Where-Object { $_.Selected })
-    $mb = ($sel | Measure-Object -Property MemMB -Sum).Sum
-    if (-not $mb) { $mb = 0 }
-    $FreeValue.Text = Format-Size $mb
-    $vmb = ($sel | Measure-Object -Property VramMB -Sum).Sum
-    $FreeSub.Text   = if ($sel.Count -eq 0) { 'Switch on an app to close it' }
-                      else { '{0} app{1} switched on' -f $sel.Count, $(if ($sel.Count -eq 1) { '' } else { 's' }) }
-    # green only when there's something to gain
-    Set-ThemeColor $FreeValue 'Foreground' $(if ($sel.Count -gt 0) { 'Ok' } else { 'TextFaint' })
-    if ($vmb -ge 1) { $FreeSub.Text += "  ·  $(Format-Size $vmb) VRAM" }
+    $mb  = [double](($sel | Measure-Object -Property MemMB -Sum).Sum)
+    $snap = Read-Json $SnapshotFile
+    $out  = if ($snap -and $snap.Apps) { @($snap.Apps).Count } else { 0 }
+
+    $KeepCount.Text  = [string]($script:Items.Count - $sel.Count)
+    $CloseCount.Text = [string]$sel.Count
+
+    if ($sel.Count -gt 0) {
+        $verb = if ($out -gt 0) { 'Closing' } else { 'Sidelining' }
+        $more = if ($out -gt 0) { ' more' } else { '' }
+        $HeadText.Text   = "$verb $($sel.Count)$more app$(Get-Plural $sel.Count) gives you back "
+        $HeadAccent.Text = Format-Size $mb
+    } elseif ($out -gt 0) {
+        $since = ''
+        try { $since = ' since ' + ([datetime]$snap.Since).ToString('h:mm tt') } catch {}
+        $HeadText.Text   = "$out app$(Get-Plural $out) sidelined$since. "
+        $HeadAccent.Text = 'Restore when you''re done.'
+    } else {
+        $HeadText.Text   = 'Pick the apps to sideline'
+        $HeadAccent.Text = ''
+    }
     $EnterBtn.IsEnabled = ($sel.Count -gt 0) -and (-not $script:Busy)
+    Update-Bars
+    Update-Empty
 }
 
+# Which of the two buttons is the next step, and what they say
 function Update-Mode {
     if ($script:Headless) { return }
     $snap = Read-Json $SnapshotFile
     $apps = if ($snap -and $snap.Apps) { @($snap.Apps) } else { @() }
+    $sel  = @($script:Items | Where-Object { $_.Selected }).Count
     if ($apps.Count -gt 0) {
-        $since = ''
-        try { $since = ([datetime]$snap.Since).ToString('h:mm tt') } catch {}
-        $ModeText.Text      = 'APPS SIDELINED'
-        Set-ThemeColor $ModeText 'Foreground' 'Ok'
-        Set-ThemeColor $ModeDot  'Fill'       'Ok'
-        Set-ThemeColor $ModePill 'Background' 'OkSoft'
-        $ModeDetail.Text    = "{0} app{1} waiting to come back  ·  since {2}" -f $apps.Count, $(if ($apps.Count -eq 1) { '' } else { 's' }), $since
-        $RestoreBtn.Content = "Restore {0} app{1}" -f $apps.Count, $(if ($apps.Count -eq 1) { '' } else { 's' })
+        $RestoreBtn.Content   = "Restore $($apps.Count) app$(Get-Plural $apps.Count)"
         $RestoreBtn.IsEnabled = -not $script:Busy
-        $EnterBtn.Content   = 'Close more'
+        $EnterBtn.Content     = if ($sel -gt 0) { "Close $sel more" } else { 'Close more' }
         # Restore is the next thing to do, so it gets the highlight
-        $RestoreBtn.Style   = $script:window.FindResource('Primary')
-        $EnterBtn.Style     = $script:window.FindResource('Btn')
+        $RestoreBtn.Style     = $script:window.FindResource('Primary')
+        $EnterBtn.Style       = $script:window.FindResource('Btn')
     } else {
-        $ModeText.Text      = 'READY'
-        Set-ThemeColor $ModeText 'Foreground' 'TextMuted'
-        Set-ThemeColor $ModeDot  'Fill'       'TextFaint'
-        Set-ThemeColor $ModePill 'Background' 'Surface2'
-        $ModeDetail.Text    = 'Switch on the apps to close, then hit Sideline apps.'
-        $RestoreBtn.Content = 'Restore apps'
+        $RestoreBtn.Content   = 'Restore'
         $RestoreBtn.IsEnabled = $false
-        $EnterBtn.Content   = 'Sideline apps'
-        $RestoreBtn.Style   = $script:window.FindResource('Btn')
-        $EnterBtn.Style     = $script:window.FindResource('Primary')
+        $EnterBtn.Content     = if ($sel -gt 0) { "Sideline $sel app$(Get-Plural $sel)" } else { 'Sideline apps' }
+        $RestoreBtn.Style     = $script:window.FindResource('Btn')
+        $EnterBtn.Style       = $script:window.FindResource('Primary')
     }
+    Update-Summary
 }
 
 function Update-Stats {
     if ($script:Headless) { return }
     try {
         $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
-        $total = $os.TotalVisibleMemorySize / 1024
-        $used  = $total - ($os.FreePhysicalMemory / 1024)
-        $RamValue.Text = '{0:N1} / {1:N0} GB' -f ($used / 1024), ($total / 1024)
-        $RamBar.Value  = 100 * $used / $total
+        $script:Mem.RamTotal = $os.TotalVisibleMemorySize / 1024
+        $script:Mem.RamUsed  = $script:Mem.RamTotal - ($os.FreePhysicalMemory / 1024)
     } catch {}
     $v = Get-Vram
     if ($v -and $v.Total -gt 0) {
-        $VramValue.Text = '{0:N1} / {1:N0} GB' -f ($v.Used / 1024), ($v.Total / 1024)
-        $VramBar.Value  = 100 * $v.Used / $v.Total
+        $script:Mem.VramTotal = [double]$v.Total
+        $script:Mem.VramUsed  = [double]$v.Used
     } else {
-        $VramValue.Text = 'n/a'
-        $VramBar.Value  = 0
+        $script:Mem.VramTotal = 0.0
+        $script:Mem.VramUsed  = 0.0
     }
+    Update-Bars
 }
 
 function Update-Empty {
     if ($script:Headless) { return }
-    $EmptyState.Visibility = if ($script:View.IsEmpty) { 'Visible' } else { 'Collapsed' }
-    if ($script:SearchText) {
-        $EmptyText.Text = "No running apps match `"$($script:SearchText)`"."
-        $EmptyHint.Text = 'Try a shorter search, or clear it to see everything.'
-    } else {
-        $EmptyText.Text = 'Nothing to close right now'
-        $EmptyHint.Text = 'Apps you start will show up here. Hit refresh to check again.'
+    $KeepEmpty.Visibility  = if ($script:KeepView.IsEmpty)  { 'Visible' } else { 'Collapsed' }
+    $CloseEmpty.Visibility = if ($script:CloseView.IsEmpty) { 'Visible' } else { 'Collapsed' }
+    $KeepEmpty.Text = if ($script:SearchText) { "No running apps match `"$($script:SearchText)`"." }
+                      elseif ($script:Items.Count -eq 0) { 'No apps to show. Hit refresh to look again.' }
+                      else { 'Every app is set to be sidelined.' }
+}
+
+# Moves apps between the two lists after their switches change. Several changes in a row
+# (Sideline all, a profile switch) are handled in one go a moment later.
+function Request-ListRefresh {
+    if ($script:RefreshQueued) { return }
+    $script:RefreshQueued = $true
+    Invoke-Later 0 {
+        $script:RefreshQueued = $false
+        Save-Settings
+        Update-Lists
     }
+}
+
+function Update-Lists {
+    if ($script:Headless) { return }
+    $script:KeepView.Refresh()
+    $script:CloseView.Refresh()
+    Update-Mode
 }
 
 function Load-Apps {
@@ -778,7 +835,7 @@ function Load-Apps {
         $item.MemMB    = $mb
         $item.MemText  = Format-Size $mb
         $item.VramMB   = $vmb
-        $item.VramText = if ($vmb -ge 1) { 'VRAM ' + (Format-Size $vmb) } else { '' }
+        $item.VramText = Format-Size $vmb
         $item.Icon     = Get-AppIcon $path
         $item.Selected  = $script:CloseList.Contains($n)
         $item.NoRestore = $script:NoRestore.Contains($n)
@@ -795,13 +852,11 @@ function Load-Apps {
                 return
             }
             if ($s.Selected) { [void]$script:CloseList.Add($s.Name) } else { [void]$script:CloseList.Remove($s.Name) }
-            Save-Settings
-            Update-Summary
+            Request-ListRefresh
         })
         $script:Items.Add($i)
     }
-    Update-Summary
-    Update-Empty
+    Update-Mode
 }
 
 # ---------------------------------------------------------------- actions
@@ -1068,12 +1123,12 @@ function New-MenuRow($item) {
     $check.FontFamily = New-Object System.Windows.Media.FontFamily $script:IconFont
     $check.Margin = '10,0,2,0'
     $check.Visibility = if ($item.Checked) { 'Visible' } else { 'Hidden' }
-    Set-ThemeColor $check 'Foreground' 'Accent'
+    Set-ThemeColor $check 'Foreground' 'AccentText'
     [System.Windows.Controls.DockPanel]::SetDock($check, 'Right')
     [void]$row.Children.Add($check)
 
     if ($item.Swatch) {
-        # a little preview of the theme: its background with its accent colors on top
+        # a little preview of the theme: its background with its accent color on top
         $t = $script:Themes[$item.Swatch]
         $sw = New-Object System.Windows.Controls.Border
         $sw.Width = 30; $sw.Height = 20
@@ -1085,8 +1140,7 @@ function New-MenuRow($item) {
         $bar = New-Object System.Windows.Controls.Border
         $bar.Width = 16; $bar.Height = 6
         $bar.CornerRadius = New-Object System.Windows.CornerRadius 3
-        $bar.Background = New-Object System.Windows.Media.LinearGradientBrush (
-            (Get-Brush $t.Accent).Color, (Get-Brush $t.Accent2).Color, 0.0)
+        $bar.Background = Get-Brush $t.Accent
         $sw.Child = $bar
         [void]$row.Children.Add($sw)
     } elseif ($item.Glyph) {
@@ -1123,7 +1177,7 @@ function Show-Menu($target, [object[]]$items, [switch]$AlignRight) {
             $h = New-MenuText $item.Header 10.5
             $h.FontWeight = 'Bold'
             $h.Margin = '10,7,10,5'
-            Set-ThemeColor $h 'Foreground' 'TextFaint'
+            Set-ThemeColor $h 'Foreground' 'TextMuted'
             [void]$MenuPanel.Children.Add($h)
         } elseif ($item.Separator) {
             $line = New-Object System.Windows.Controls.Border
@@ -1261,7 +1315,7 @@ function Remove-SidelineProfile([string]$name) {
 }
 
 function Show-NewProfileDialog {
-    Show-Dialog 'New profile' 'It starts with the apps that are switched on now.' 'Create' -AskText `
+    Show-Dialog 'New profile' 'It starts with the apps that are in the sidelining list now.' 'Create' -AskText `
         -onOk { param($value, $context) Add-SidelineProfile $value }
 }
 
@@ -1276,34 +1330,26 @@ function Show-DeleteProfileDialog([string]$name) {
         -context $name -onOk { param($value, $context) Remove-SidelineProfile $context }
 }
 
-function Show-ProfileMenu($button) {
-    $name = [string]$button.Tag
-    Show-Menu $button @(
-        @{ Text = 'Rename'; Glyph = [char]0xE8AC; Value = $name; Action = { Show-RenameProfileDialog $item.Value } }
-        @{ Text = 'Delete'; Glyph = [char]0xE74D; Value = $name; Disabled = ($script:Profiles.Count -le 1)
-           Action = { Show-DeleteProfileDialog $item.Value } }
-    )
+function Show-ProfileMenu {
+    $items = @(@{ Header = 'PROFILE' })
+    foreach ($k in @($script:Profiles.Keys)) {
+        $items += @{ Text = $k; Value = $k; Checked = ($k -eq $script:ActiveProfile)
+                     Action = { if ($item.Value -ne $script:ActiveProfile) { Switch-Profile $item.Value } } }
+    }
+    $active = $script:ActiveProfile
+    $items += @{ Separator = $true }
+    $items += @{ Text = 'New profile'; Glyph = [char]0xE710; Tip = 'Starts with the apps that are in the sidelining list now'
+                 Action = { Show-NewProfileDialog } }
+    $items += @{ Text = "Rename $active"; Glyph = [char]0xE8AC; Action = { Show-RenameProfileDialog $script:ActiveProfile } }
+    $items += @{ Text = "Delete $active"; Glyph = [char]0xE74D; Disabled = ($script:Profiles.Count -le 1)
+                 Action = { Show-DeleteProfileDialog $script:ActiveProfile } }
+    Show-Menu $ProfileBtn $items
 }
 
+# The profile button in the title bar shows which profile is active
 function Update-ProfileBar {
-    if ($script:Headless -or -not $ProfileBar) { return }
-    $ProfileBar.Children.Clear()
-    foreach ($k in @($script:Profiles.Keys)) {
-        $b = New-Object System.Windows.Controls.Button
-        $b.Content = $k
-        $b.Tag     = $k
-        $b.Style   = $script:window.FindResource($(if ($k -eq $script:ActiveProfile) { 'TabActive' } else { 'Tab' }))
-        $b.ToolTip = 'Right-click to rename or delete'
-        $b.add_Click({ param($s, $e) Invoke-Safe { if ($s.Tag -ne $script:ActiveProfile) { Switch-Profile $s.Tag } } })
-        $b.add_MouseRightButtonUp({ param($s, $e) $e.Handled = $true; Invoke-Safe { Show-ProfileMenu $s } })
-        [void]$ProfileBar.Children.Add($b)
-    }
-    $add = New-Object System.Windows.Controls.Button
-    $add.Content = '+ New'
-    $add.Style   = $script:window.FindResource('Tab')
-    $add.ToolTip = 'New profile from the apps switched on now'
-    $add.add_Click({ Invoke-Safe { Show-NewProfileDialog } })
-    [void]$ProfileBar.Children.Add($add)
+    if ($script:Headless -or -not $ProfileBtn) { return }
+    $ProfileBtn.Content = "$($script:ActiveProfile) profile"
 }
 
 function New-DesktopShortcut {
@@ -1341,7 +1387,7 @@ function Restart-AsAdmin {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Sideline" Width="640" Height="820" MinWidth="540" MinHeight="620"
+        Title="Sideline" Width="948" Height="700" MinWidth="820" MinHeight="520"
         WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="CanResize"
         FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True"
@@ -1351,13 +1397,14 @@ $xaml = @'
   </WindowChrome.WindowChrome>
 
   <Window.Resources>
-    <!-- Secondary button -->
+    <!-- Outlined button -->
     <Style x:Key="Btn" TargetType="Button">
       <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-      <Setter Property="Background" Value="{DynamicResource Surface2}"/>
+      <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
-      <Setter Property="Padding" Value="18,11"/>
-      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Padding" Value="18,0"/>
+      <Setter Property="Height" Value="44"/>
+      <Setter Property="FontSize" Value="14"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Focusable" Value="False"/>
@@ -1365,13 +1412,13 @@ $xaml = @'
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="1" CornerRadius="11" Padding="{TemplateBinding Padding}">
+                    BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.88"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.72"/></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.86"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.7"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.45"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -1380,17 +1427,19 @@ $xaml = @'
 
     <!-- The one highlighted action -->
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource Ink}"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+      <Setter Property="Foreground" Value="{DynamicResource OnInk}"/>
+      <Setter Property="Padding" Value="22,0"/>
     </Style>
 
     <!-- Quiet text button -->
     <Style x:Key="Ghost" TargetType="Button">
       <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Padding" Value="10,6"/>
-      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Focusable" Value="False"/>
       <Setter Property="Template">
@@ -1402,7 +1451,6 @@ $xaml = @'
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}"/>
-                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -1410,12 +1458,32 @@ $xaml = @'
       </Setter>
     </Style>
 
-    <!-- Icon buttons in the title bar and toolbar -->
+    <!-- Text button that sits on the colored sidelining list -->
+    <Style x:Key="GhostOnAccent" TargetType="Button" BasedOn="{StaticResource Ghost}">
+      <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentLine}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Icon buttons in the title bar and list header -->
     <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource Ghost}">
       <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+      <Setter Property="FontWeight" Value="Normal"/>
       <Setter Property="FontSize" Value="14"/>
-      <Setter Property="Width" Value="36"/>
-      <Setter Property="Height" Value="32"/>
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="34"/>
       <Setter Property="Padding" Value="0"/>
     </Style>
 
@@ -1432,45 +1500,6 @@ $xaml = @'
                 <Setter Property="Foreground" Value="White"/>
               </Trigger>
             </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Profile tabs -->
-    <Style x:Key="Tab" TargetType="Button">
-      <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Padding" Value="15,6"/>
-      <Setter Property="FontSize" Value="12.5"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Focusable" Value="False"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}"/>
-                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <Style x:Key="TabActive" TargetType="Button" BasedOn="{StaticResource Tab}">
-      <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border Background="{DynamicResource AccentBrush}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
@@ -1497,46 +1526,29 @@ $xaml = @'
       </Setter>
     </Style>
 
-    <Style x:Key="Card" TargetType="Border">
-      <Setter Property="CornerRadius" Value="14"/>
-      <Setter Property="Padding" Value="16,14"/>
-      <Setter Property="Background" Value="{DynamicResource Surface}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
-      <Setter Property="BorderThickness" Value="1"/>
-    </Style>
-
-    <Style x:Key="Label" TargetType="TextBlock">
+    <!-- Column captions above each list -->
+    <Style x:Key="ColHead" TargetType="TextBlock">
       <Setter Property="FontSize" Value="10.5"/>
       <Setter Property="FontWeight" Value="Bold"/>
-      <Setter Property="Foreground" Value="{DynamicResource TextFaint}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
-    <Style x:Key="Value" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="13"/>
+    <!-- Caption inside a slice of a memory bar -->
+    <Style x:Key="BarText" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="Margin" Value="10,0,6,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
-    <Style TargetType="ProgressBar">
-      <Setter Property="Height" Value="6"/>
-      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="ProgressBar">
-            <Grid>
-              <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource Track}"/>
-              <Border x:Name="PART_Indicator" CornerRadius="3" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}"/>
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
+    <!-- Slim scrollbar. It always keeps its 6 pixels so rows line up with the column captions. -->
     <Style TargetType="ScrollBar">
       <Setter Property="Width" Value="6"/>
       <Setter Property="MinWidth" Value="6"/>
       <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource Stroke}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ScrollBar">
@@ -1545,12 +1557,15 @@ $xaml = @'
                 <Thumb>
                   <Thumb.Template>
                     <ControlTemplate TargetType="Thumb">
-                      <Border CornerRadius="3" Background="{DynamicResource Track}"/>
+                      <Border CornerRadius="3" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ScrollBar}}"/>
                     </ControlTemplate>
                   </Thumb.Template>
                 </Thumb>
               </Track.Thumb>
             </Track>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0"/></Trigger>
+            </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
@@ -1559,284 +1574,356 @@ $xaml = @'
 
   <Grid Margin="14">
     <!-- shadow + background -->
-    <Border CornerRadius="18" Background="{DynamicResource Win}">
-      <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="0" Opacity="0.5" Color="Black"/></Border.Effect>
+    <Border CornerRadius="16" Background="{DynamicResource Win}">
+      <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="0" Opacity="0.45" Color="Black"/></Border.Effect>
     </Border>
 
-    <Border CornerRadius="18" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+    <Border CornerRadius="16" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
       <Grid>
         <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
           <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Grid Margin="22,14,22,12">
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-          </Grid.RowDefinitions>
+        <!-- Title bar: name and profile on the left, look and settings on the right, window buttons last -->
+        <Grid x:Name="TitleBar" Background="Transparent" Height="56">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="Sideline" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Text}"
+                     VerticalAlignment="Center" Margin="28,0,14,0"/>
+          <Button x:Name="ProfileBtn" Grid.Column="1" Cursor="Hand" Focusable="False" VerticalAlignment="Center"
+                  ToolTip="Switch profile, or add, rename and delete profiles">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border x:Name="b" Height="34" CornerRadius="17" Padding="14,0,12,0" Background="{DynamicResource Surface}"
+                        BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="ProfileLabelHost" Text="{TemplateBinding Content}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Text}" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9"
+                               Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="8,1,0,0"/>
+                  </StackPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+            <Button x:Name="ThemeBtn" Style="{StaticResource Icon}" Content="&#xE790;" ToolTip="Color theme"/>
+            <Button x:Name="SettingsBtn" Style="{StaticResource Icon}" Content="&#xE713;" ToolTip="Settings"/>
+            <Border Width="1" Height="16" Background="{DynamicResource Stroke}" Margin="7,0,7,0"/>
+            <Button x:Name="MinBtn" Style="{StaticResource Icon}" Content="&#xE921;" FontSize="10" ToolTip="Minimize"/>
+            <Button x:Name="CloseBtn" Style="{StaticResource CloseIcon}" Content="&#xE8BB;" FontSize="10" ToolTip="Close"/>
+          </StackPanel>
+        </Grid>
 
-          <!-- Title bar: name on the left, look and settings on the right, window buttons last -->
-          <Grid x:Name="TitleBar" Background="Transparent" Margin="0,0,-10,14">
+        <!-- What you'll get: the headline, then RAM and VRAM as stays in use / freed / free now -->
+        <StackPanel Grid.Row="1" Margin="28,0,28,18">
+          <TextBlock FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis" Margin="0,0,0,12">
+            <Run x:Name="HeadText" Text="Pick the apps to sideline"/><Run x:Name="HeadAccent" Text="" Foreground="{DynamicResource AccentText}"/>
+          </TextBlock>
+          <Grid Height="28">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="56"/>
               <ColumnDefinition Width="*"/>
-              <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource AccentBrush}" Margin="0,4,0,0">
-              <TextBlock Text="&#xE945;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                         Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <StackPanel Grid.Column="1" Margin="13,4,0,0" VerticalAlignment="Center">
-              <TextBlock Text="Sideline" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
-              <TextBlock Text="Clear the decks for AI and games, then put everything back" FontSize="12"
-                         Foreground="{DynamicResource TextFaint}" TextTrimming="CharacterEllipsis"/>
-            </StackPanel>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
-              <Button x:Name="ThemeBtn" Style="{StaticResource Icon}" Content="&#xE790;" ToolTip="Color theme"/>
-              <Button x:Name="SettingsBtn" Style="{StaticResource Icon}" Content="&#xE713;" ToolTip="Settings"/>
-              <Border Width="1" Height="16" Background="{DynamicResource Stroke}" Margin="7,0,7,0"/>
-              <Button x:Name="MinBtn" Style="{StaticResource Icon}" Content="&#xE921;" FontSize="10" ToolTip="Minimize"/>
-              <Button x:Name="CloseBtn" Style="{StaticResource CloseIcon}" Content="&#xE8BB;" FontSize="10" ToolTip="Close"/>
-            </StackPanel>
+            <TextBlock Text="RAM" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Text}" VerticalAlignment="Center"/>
+            <Grid Grid.Column="1">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="RamStaysCol" Width="1*"/>
+                <ColumnDefinition x:Name="RamFreedCol" Width="0*"/>
+                <ColumnDefinition x:Name="RamFreeCol" Width="1*"/>
+              </Grid.ColumnDefinitions>
+              <Border Grid.ColumnSpan="3" CornerRadius="8" Background="{DynamicResource Surface}"/>
+              <Border CornerRadius="8,0,0,8" Background="{DynamicResource Ink}">
+                <TextBlock x:Name="RamStaysText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnInk}"/>
+              </Border>
+              <Border Grid.Column="1" Background="{DynamicResource Accent}">
+                <TextBlock x:Name="RamFreedText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnAccent}"/>
+              </Border>
+              <TextBlock x:Name="RamFreeText" Grid.Column="2" Style="{StaticResource BarText}" Foreground="{DynamicResource Text}"/>
+            </Grid>
           </Grid>
+          <Grid x:Name="VramRow" Height="28" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="56"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="VRAM" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Text}" VerticalAlignment="Center"/>
+            <Grid Grid.Column="1">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="VramStaysCol" Width="1*"/>
+                <ColumnDefinition x:Name="VramFreedCol" Width="0*"/>
+                <ColumnDefinition x:Name="VramFreeCol" Width="1*"/>
+              </Grid.ColumnDefinitions>
+              <Border Grid.ColumnSpan="3" CornerRadius="8" Background="{DynamicResource Surface}"/>
+              <Border CornerRadius="8,0,0,8" Background="{DynamicResource Ink}">
+                <TextBlock x:Name="VramStaysText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnInk}"/>
+              </Border>
+              <Border Grid.Column="1" Background="{DynamicResource Accent}">
+                <TextBlock x:Name="VramFreedText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnAccent}"/>
+              </Border>
+              <TextBlock x:Name="VramFreeText" Grid.Column="2" Style="{StaticResource BarText}" Foreground="{DynamicResource Text}"/>
+            </Grid>
+          </Grid>
+        </StackPanel>
 
-          <!-- Status card: what state things are in, and how full memory is -->
-          <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,14">
-            <StackPanel>
-              <Grid>
+        <!-- The two lists. Click an app to move it to the other side. -->
+        <Grid Grid.Row="2" Margin="28,0,28,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0.92*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="1.08*"/>
+          </Grid.ColumnDefinitions>
+
+          <!-- Keeps running -->
+          <Border CornerRadius="16" Background="{DynamicResource Surface}" Padding="16,4,6,8">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="24"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <Grid Margin="0,0,10,0">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto"/>
                   <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border x:Name="ModePill" CornerRadius="9" Padding="10,5" Background="{DynamicResource Surface2}" VerticalAlignment="Center">
-                  <StackPanel Orientation="Horizontal">
-                    <Ellipse x:Name="ModeDot" Width="8" Height="8" Fill="{DynamicResource TextFaint}" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="ModeText" Text="READY" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
-                  </StackPanel>
+                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Text}" VerticalAlignment="Center">
+                  <Run Text="Keeps running"/><Run Text="  ·  " Foreground="{DynamicResource TextMuted}" FontWeight="Normal"/><Run x:Name="KeepCount" Text="0" Foreground="{DynamicResource TextMuted}" FontWeight="SemiBold"/>
+                </TextBlock>
+                <Border Grid.Column="1" Height="30" CornerRadius="8" Background="{DynamicResource Surface2}" Margin="12,0,4,0">
+                  <Grid>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource TextMuted}"
+                               Margin="10,0,0,0" VerticalAlignment="Center" FontSize="11"/>
+                    <TextBlock x:Name="Placeholder" Text="Search apps" Foreground="{DynamicResource TextMuted}" FontSize="13"
+                               Margin="30,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBox x:Name="SearchBox" Margin="26,0,8,0" VerticalAlignment="Center" Background="Transparent"
+                             BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}"
+                             SelectionBrush="{DynamicResource Accent}" FontSize="13"/>
+                  </Grid>
                 </Border>
-                <TextBlock x:Name="ModeDetail" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextMuted}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                <Button x:Name="RefreshBtn" Grid.Column="2" Style="{StaticResource Icon}" Width="32" Height="30" FontSize="12"
+                        Content="&#xE72C;" ToolTip="Refresh the list"/>
+                <Button x:Name="AllBtn" Grid.Column="3" Style="{StaticResource Ghost}" Foreground="{DynamicResource AccentText}"
+                        Content="Sideline all" ToolTip="Move every app shown here to the sidelining list"/>
               </Grid>
-              <Grid Margin="0,15,0,2">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*"/>
-                  <ColumnDefinition Width="26"/>
-                  <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                  <Grid>
-                    <TextBlock Text="RAM IN USE" Style="{StaticResource Label}" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="RamValue" Text="-" Style="{StaticResource Value}"/>
-                  </Grid>
-                  <ProgressBar x:Name="RamBar" Margin="0,8,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Column="2">
-                  <Grid>
-                    <TextBlock Text="VRAM IN USE" Style="{StaticResource Label}" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="VramValue" Text="-" Style="{StaticResource Value}"/>
-                  </Grid>
-                  <ProgressBar x:Name="VramBar" Margin="0,8,0,0"/>
-                </StackPanel>
-              </Grid>
-            </StackPanel>
+              <Border Grid.Row="1" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1" Margin="0,0,16,0">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="66"/>
+                    <ColumnDefinition Width="74"/>
+                    <ColumnDefinition Width="26"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="1" Text="APP" Style="{StaticResource ColHead}"/>
+                  <TextBlock Grid.Column="2" Text="RAM" Style="{StaticResource ColHead}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="3" Text="VRAM" Style="{StaticResource ColHead}" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                </Grid>
+              </Border>
+              <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="KeepList" Margin="0,0,10,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" Cursor="Hand" Focusable="False" ToolTip="{Binding Subtitle}">
+                        <CheckBox.Template>
+                          <ControlTemplate TargetType="CheckBox">
+                            <Border x:Name="row" Height="34" Background="Transparent" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1">
+                              <Grid>
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="28"/>
+                                  <ColumnDefinition Width="*"/>
+                                  <ColumnDefinition Width="66"/>
+                                  <ColumnDefinition Width="74"/>
+                                  <ColumnDefinition Width="26"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="{Binding Icon}" Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Text}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" Text="{Binding MemText}" FontSize="13" Foreground="{DynamicResource Text}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                <TextBlock Grid.Column="3" Text="{Binding VramText}" FontSize="13" Foreground="{DynamicResource TextMuted}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                                <Border x:Name="go" Grid.Column="4" Width="26" Height="26" CornerRadius="7" Background="{DynamicResource AccentSoft}">
+                                  <TextBlock x:Name="arrow" Text="&#xE72A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                             Foreground="{DynamicResource AccentText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                              </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="row" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter TargetName="go" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="arrow" Property="Foreground" Value="{DynamicResource OnAccent}"/>
+                              </Trigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </CheckBox.Template>
+                      </CheckBox>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <TextBlock x:Name="KeepEmpty" Grid.Row="2" Text="" Foreground="{DynamicResource TextMuted}" FontSize="13" TextWrapping="Wrap"
+                         TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20,0,30,0" Visibility="Collapsed"/>
+            </Grid>
           </Border>
 
-          <!-- Profiles -->
-          <Grid Grid.Row="2" Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto"/>
-              <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="PROFILE" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="2,0,12,0"/>
-            <Border Grid.Column="1" HorizontalAlignment="Left" CornerRadius="11" Padding="3"
-                    Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
-              <WrapPanel x:Name="ProfileBar"/>
-            </Border>
-          </Grid>
-
-          <!-- Search and list tools -->
-          <Grid Grid.Row="3">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*"/>
-              <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <Border CornerRadius="11" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" Height="38">
-              <Grid>
-                <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource TextFaint}"
-                           Margin="13,0,0,0" VerticalAlignment="Center" FontSize="12"/>
-                <TextBlock x:Name="Placeholder" Text="Search running apps" Foreground="{DynamicResource TextFaint}" FontSize="13"
-                           Margin="36,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                <TextBox x:Name="SearchBox" Margin="32,0,10,0" VerticalAlignment="Center" Background="Transparent"
-                         BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}"
-                         SelectionBrush="{DynamicResource Accent}" FontSize="13"/>
+          <!-- Sidelining -->
+          <Border Grid.Column="2" CornerRadius="16" Background="{DynamicResource Accent}" Padding="16,4,6,8">
+            <Border.Resources>
+              <Style TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
+                <Setter Property="Foreground" Value="{DynamicResource AccentLine}"/>
+              </Style>
+            </Border.Resources>
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="24"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <Grid Margin="0,0,10,0">
+                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource OnAccent}" VerticalAlignment="Center">
+                  <Run Text="Sidelining"/><Run Text="  ·  " Foreground="{DynamicResource OnAccentMuted}" FontWeight="Normal"/><Run x:Name="CloseCount" Text="0" Foreground="{DynamicResource OnAccentMuted}" FontWeight="SemiBold"/>
+                </TextBlock>
+                <Button x:Name="NoneBtn" Style="{StaticResource GhostOnAccent}" HorizontalAlignment="Right"
+                        Content="Keep all running" ToolTip="Move every app back to the left list"/>
               </Grid>
-            </Border>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
-              <Button x:Name="AllBtn" Style="{StaticResource Ghost}" Content="Select all" ToolTip="Switch on every app in the list"/>
-              <Button x:Name="NoneBtn" Style="{StaticResource Ghost}" Content="Clear" ToolTip="Switch off every app in the list"/>
-              <Button x:Name="RefreshBtn" Style="{StaticResource Icon}" Content="&#xE72C;" FontSize="13" ToolTip="Refresh the list"/>
-            </StackPanel>
-          </Grid>
-
-          <!-- App list -->
-          <Grid Grid.Row="4" Margin="0,10,0,0">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <ItemsControl x:Name="AppList" Margin="0,0,8,0">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" Cursor="Hand" Focusable="False">
-                      <CheckBox.Template>
-                        <ControlTemplate TargetType="CheckBox">
-                          <Border x:Name="row" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
-                                  CornerRadius="12" Padding="12,10" Margin="0,0,0,6">
-                            <Grid>
-                              <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                              </Grid.ColumnDefinitions>
-                              <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource Surface2}">
-                                <Image Source="{Binding Icon}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality"/>
-                              </Border>
-                              <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Text}" FontSize="13.5" FontWeight="SemiBold"
-                                           TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource TextFaint}" FontSize="11.5" Margin="0,1,0,0"
-                                           TextTrimming="CharacterEllipsis"/>
-                              </StackPanel>
-                              <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
-                                <TextBlock Text="{Binding MemText}" Foreground="{DynamicResource TextMuted}" FontSize="12.5" HorizontalAlignment="Right"/>
-                                <TextBlock x:Name="vramText" Text="{Binding VramText}" Foreground="{DynamicResource Info}" FontSize="11"
-                                           HorizontalAlignment="Right" Margin="0,1,0,0"/>
-                              </StackPanel>
-                              <ToggleButton x:Name="restoreToggle" Grid.Column="3" Visibility="Collapsed" Margin="0,0,10,0"
-                                            IsChecked="{Binding NoRestore, Mode=TwoWay}" Cursor="Hand" Focusable="False"
-                                            VerticalAlignment="Center">
-                                <ToggleButton.Template>
-                                  <ControlTemplate TargetType="ToggleButton">
-                                    <Border x:Name="chip" CornerRadius="8" Padding="8,4" Background="{DynamicResource Surface2}"
-                                            ToolTip="Will come back on Restore. Click to close it without bringing it back.">
-                                      <StackPanel Orientation="Horizontal">
-                                        <TextBlock x:Name="glyph" Text="&#xE72C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                   FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="label" Text="Restore" FontSize="11" Foreground="{DynamicResource TextMuted}"
-                                                   Margin="5,0,0,0" VerticalAlignment="Center"/>
-                                      </StackPanel>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                      <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="chip" Property="Background" Value="{DynamicResource Hover}"/>
-                                      </Trigger>
-                                      <Trigger Property="IsChecked" Value="True">
-                                        <Setter TargetName="glyph" Property="Text" Value="&#xE711;"/>
-                                        <Setter TargetName="glyph" Property="Foreground" Value="{DynamicResource Warn}"/>
-                                        <Setter TargetName="label" Property="Text" Value="Close only"/>
-                                        <Setter TargetName="label" Property="Foreground" Value="{DynamicResource Warn}"/>
-                                        <Setter TargetName="chip" Property="ToolTip"
-                                                Value="Closes but won't come back on Restore. Click to restore it again."/>
-                                      </Trigger>
-                                    </ControlTemplate.Triggers>
-                                  </ControlTemplate>
-                                </ToggleButton.Template>
-                              </ToggleButton>
-                              <Border x:Name="track" Grid.Column="4" Width="42" Height="24" CornerRadius="12"
-                                      Background="{DynamicResource Track}" VerticalAlignment="Center">
-                                <Ellipse x:Name="knob" Width="16" Height="16" Fill="{DynamicResource Knob}"
-                                         HorizontalAlignment="Left" Margin="4,0,0,0"/>
-                              </Border>
-                            </Grid>
-                          </Border>
-                          <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                              <Setter TargetName="row" Property="BorderBrush" Value="{DynamicResource AccentStroke}"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                              <Setter TargetName="row" Property="Background" Value="{DynamicResource AccentSoft}"/>
-                              <Setter TargetName="row" Property="BorderBrush" Value="{DynamicResource AccentStroke}"/>
-                              <Setter TargetName="track" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                              <Setter TargetName="knob" Property="Fill" Value="{DynamicResource OnAccent}"/>
-                              <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
-                              <Setter TargetName="knob" Property="Margin" Value="0,0,4,0"/>
-                              <Setter TargetName="restoreToggle" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <DataTrigger Binding="{Binding VramText}" Value="">
-                              <Setter TargetName="vramText" Property="Visibility" Value="Collapsed"/>
-                            </DataTrigger>
-                          </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                      </CheckBox.Template>
-                    </CheckBox>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </ScrollViewer>
-            <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
-              <TextBlock Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="26"
-                         Foreground="{DynamicResource TextFaint}" HorizontalAlignment="Center"/>
-              <TextBlock x:Name="EmptyText" Text="Nothing to close right now" Foreground="{DynamicResource TextMuted}" FontSize="14"
-                         FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-              <TextBlock x:Name="EmptyHint" Text="" Foreground="{DynamicResource TextFaint}" FontSize="12"
-                         HorizontalAlignment="Center" Margin="0,4,0,0"/>
-            </StackPanel>
-          </Grid>
-
-          <!-- What just happened -->
-          <Grid Grid.Row="5" Margin="2,10,0,0">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto"/>
-              <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource TextFaint}" VerticalAlignment="Top" Margin="0,6,9,0"/>
-            <TextBlock x:Name="StatusText" Grid.Column="1" Text="Ready." Foreground="{DynamicResource TextMuted}" FontSize="12.5" TextWrapping="Wrap"/>
-          </Grid>
+              <Border Grid.Row="1" BorderBrush="{DynamicResource AccentLine}" BorderThickness="0,0,0,1" Margin="0,0,16,0">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="34"/>
+                    <ColumnDefinition Width="28"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="62"/>
+                    <ColumnDefinition Width="62"/>
+                    <ColumnDefinition Width="96"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="2" Text="APP" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnAccentMuted}"/>
+                  <TextBlock Grid.Column="3" Text="RAM" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnAccentMuted}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="4" Text="VRAM" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnAccentMuted}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="5" Text="ON RESTORE" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnAccentMuted}"
+                             HorizontalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+              </Border>
+              <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="CloseList" Margin="0,0,10,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" Cursor="Hand" Focusable="False" ToolTip="{Binding Subtitle}">
+                        <CheckBox.Template>
+                          <ControlTemplate TargetType="CheckBox">
+                            <Border x:Name="row" Height="34" Background="Transparent" BorderBrush="{DynamicResource AccentLine}" BorderThickness="0,0,0,1">
+                              <Grid>
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="34"/>
+                                  <ColumnDefinition Width="28"/>
+                                  <ColumnDefinition Width="*"/>
+                                  <ColumnDefinition Width="62"/>
+                                  <ColumnDefinition Width="62"/>
+                                  <ColumnDefinition Width="96"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="back" Width="26" Height="26" CornerRadius="7" Background="{DynamicResource AccentLine}" HorizontalAlignment="Left">
+                                  <TextBlock x:Name="arrow" Text="&#xE72B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                             Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Image Grid.Column="1" Source="{Binding Icon}" Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="3" Text="{Binding MemText}" FontSize="13" Foreground="{DynamicResource OnAccent}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                <TextBlock Grid.Column="4" Text="{Binding VramText}" FontSize="13" Foreground="{DynamicResource OnAccentMuted}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                <ToggleButton Grid.Column="5" IsChecked="{Binding NoRestore, Mode=TwoWay}" Cursor="Hand" Focusable="False"
+                                              VerticalAlignment="Center" HorizontalAlignment="Right" Width="86" Height="22">
+                                  <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                      <Border x:Name="chip" CornerRadius="11" Background="Transparent" BorderBrush="{DynamicResource OnAccentMuted}" BorderThickness="1"
+                                              ToolTip="Comes back when you hit Restore. Click to leave it closed instead.">
+                                        <TextBlock x:Name="label" Text="Comes back" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                      </Border>
+                                      <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                          <Setter TargetName="chip" Property="Background" Value="{DynamicResource OnAccent}"/>
+                                          <Setter TargetName="chip" Property="BorderBrush" Value="{DynamicResource OnAccent}"/>
+                                          <Setter TargetName="label" Property="Text" Value="Stays closed"/>
+                                          <Setter TargetName="label" Property="Foreground" Value="{DynamicResource Accent}"/>
+                                          <Setter TargetName="chip" Property="ToolTip"
+                                                  Value="Closes and stays closed after Restore. Click to bring it back with the rest."/>
+                                        </Trigger>
+                                      </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                  </ToggleButton.Template>
+                                </ToggleButton>
+                              </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="row" Property="Background" Value="{DynamicResource AccentHover}"/>
+                                <Setter TargetName="back" Property="Background" Value="{DynamicResource OnAccent}"/>
+                                <Setter TargetName="arrow" Property="Foreground" Value="{DynamicResource Accent}"/>
+                              </Trigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </CheckBox.Template>
+                      </CheckBox>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <TextBlock x:Name="CloseEmpty" Grid.Row="2" Text="Nothing picked yet. Click an app on the left to sideline it."
+                         Foreground="{DynamicResource OnAccentMuted}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20,0,30,0" Visibility="Collapsed"/>
+            </Grid>
+          </Border>
         </Grid>
 
-        <!-- Action bar: what you'll get on the left, the two things you can do on the right -->
-        <Border Grid.Row="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0"
-                CornerRadius="0,0,17,17" Padding="22,14,22,16">
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*"/>
-              <ColumnDefinition Width="Auto"/>
-              <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="FreeValue" Text="0 MB" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Ok}"/>
-                <TextBlock Text="WILL FREE" Style="{StaticResource Label}" Margin="8,0,0,4" VerticalAlignment="Bottom"/>
-              </StackPanel>
-              <TextBlock x:Name="FreeSub" Text="" FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,1,0,0"
-                         TextTrimming="CharacterEllipsis"/>
-            </StackPanel>
-            <Button x:Name="RestoreBtn" Grid.Column="1" Style="{StaticResource Btn}" Content="Restore apps" MinWidth="140" Margin="0,0,10,0"
-                    ToolTip="Bring back the apps Sideline closed"/>
-            <Button x:Name="EnterBtn" Grid.Column="2" Style="{StaticResource Primary}" Content="Sideline apps" MinWidth="150"
-                    ToolTip="Close the apps that are switched on"/>
-          </Grid>
-        </Border>
+        <!-- What just happened on the left, the two things you can do on the right -->
+        <Grid Grid.Row="3" Margin="28,14,28,14">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,1,9,0"/>
+          <TextBlock x:Name="StatusText" Grid.Column="1" Text="Ready." Foreground="{DynamicResource TextMuted}" FontSize="13"
+                     TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,16,0"/>
+          <Button x:Name="RestoreBtn" Grid.Column="2" Style="{StaticResource Btn}" Content="Restore" MinWidth="100" Margin="0,0,8,0"
+                  ToolTip="Bring back the apps Sideline closed"/>
+          <Button x:Name="EnterBtn" Grid.Column="3" Style="{StaticResource Primary}" Content="Sideline apps" MinWidth="150"
+                  ToolTip="Close the apps in the sidelining list"/>
+        </Grid>
 
         <!-- Questions (new profile, rename, delete) are asked here, inside the window -->
-        <Border x:Name="Dialog" Grid.RowSpan="2" CornerRadius="17" Background="{DynamicResource Scrim}" Visibility="Collapsed">
-          <Border Style="{StaticResource Card}" Width="380" Padding="22,20" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border x:Name="Dialog" Grid.RowSpan="4" CornerRadius="15" Background="{DynamicResource Scrim}" Visibility="Collapsed">
+          <Border Width="380" Padding="22,20" CornerRadius="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
             <StackPanel>
-              <TextBlock x:Name="DialogTitle" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Text}" TextWrapping="Wrap"/>
-              <TextBlock x:Name="DialogText" FontSize="12.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-              <Border x:Name="DialogInputWrap" CornerRadius="10" Height="38" Margin="0,14,0,0"
-                      Background="{DynamicResource Win}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+              <TextBlock x:Name="DialogTitle" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Text}" TextWrapping="Wrap"/>
+              <TextBlock x:Name="DialogText" FontSize="13" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+              <Border x:Name="DialogInputWrap" CornerRadius="10" Height="38" Margin="0,14,0,0" Background="{DynamicResource Surface2}">
                 <TextBox x:Name="DialogInput" Margin="10,0,10,0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0"
                          Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}"
                          SelectionBrush="{DynamicResource Accent}" FontSize="13" MaxLength="40"/>
               </Border>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-                <Button x:Name="DialogCancel" Style="{StaticResource Btn}" Content="Cancel" MinWidth="92" Padding="14,9" Margin="0,0,8,0"/>
-                <Button x:Name="DialogOk" Style="{StaticResource Primary}" Content="OK" MinWidth="92" Padding="14,9"/>
+                <Button x:Name="DialogCancel" Style="{StaticResource Btn}" Content="Cancel" MinWidth="92" Height="38" Padding="14,0" Margin="0,0,8,0"/>
+                <Button x:Name="DialogOk" Style="{StaticResource Primary}" Content="OK" MinWidth="92" Height="38" Padding="14,0"/>
               </StackPanel>
             </StackPanel>
           </Border>
@@ -1844,11 +1931,11 @@ $xaml = @'
       </Grid>
     </Border>
 
-    <!-- Drop-down used by the theme picker, the settings menu and the profile right-click menu -->
+    <!-- Drop-down used by the profile menu, the theme picker and the settings menu -->
     <Popup x:Name="MenuPopup" AllowsTransparency="True" StaysOpen="False" Placement="Bottom" PopupAnimation="Fade">
       <Grid Margin="10">
         <Border CornerRadius="12" Background="{DynamicResource Surface}">
-          <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.35" Color="Black"/></Border.Effect>
+          <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.3" Color="Black"/></Border.Effect>
         </Border>
         <Border CornerRadius="12" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" Padding="5">
           <StackPanel x:Name="MenuPanel" Width="210"/>
@@ -1864,10 +1951,12 @@ $xaml = @'
 function Initialize-Window {
     $script:window = [Windows.Markup.XamlReader]::Parse($xaml)
 
-    foreach ($n in 'TitleBar', 'ThemeBtn', 'SettingsBtn', 'MinBtn', 'CloseBtn', 'ModePill', 'ModeDot', 'ModeText', 'ModeDetail',
-                   'RamValue', 'RamBar', 'VramValue', 'VramBar', 'FreeValue', 'FreeSub', 'Placeholder', 'SearchBox',
-                   'AllBtn', 'NoneBtn', 'RefreshBtn', 'ProfileBar', 'AppList', 'EmptyState', 'EmptyText', 'EmptyHint',
-                   'StatusDot', 'StatusText', 'RestoreBtn', 'EnterBtn', 'MenuPopup', 'MenuPanel',
+    foreach ($n in 'TitleBar', 'ProfileBtn', 'ThemeBtn', 'SettingsBtn', 'MinBtn', 'CloseBtn', 'HeadText', 'HeadAccent',
+                   'RamStaysCol', 'RamFreedCol', 'RamFreeCol', 'RamStaysText', 'RamFreedText', 'RamFreeText',
+                   'VramRow', 'VramStaysCol', 'VramFreedCol', 'VramFreeCol', 'VramStaysText', 'VramFreedText', 'VramFreeText',
+                   'KeepCount', 'Placeholder', 'SearchBox', 'RefreshBtn', 'AllBtn', 'KeepList', 'KeepEmpty',
+                   'CloseCount', 'NoneBtn', 'CloseList', 'CloseEmpty', 'StatusDot', 'StatusText', 'RestoreBtn', 'EnterBtn',
+                   'MenuPopup', 'MenuPanel',
                    'Dialog', 'DialogTitle', 'DialogText', 'DialogInputWrap', 'DialogInput', 'DialogCancel', 'DialogOk') {
         $control = $script:window.FindName($n)
         if (-not $control) { throw "The window is missing its $n control." }
@@ -1876,34 +1965,39 @@ function Initialize-Window {
 
     Set-Theme $script:ThemeName
 
-    $AppList.ItemsSource = $script:View
-    $script:View.Filter = [Predicate[object]] {
+    # left list: apps that keep running, narrowed by the search box. Right list: apps picked to sideline.
+    $KeepList.ItemsSource  = $script:KeepView
+    $CloseList.ItemsSource = $script:CloseView
+    $script:KeepView.Filter = [Predicate[object]] {
         param($o)
+        if ($o.Selected) { return $false }
         $q = $script:SearchText
         if (-not $q) { return $true }
         return ($o.Title.IndexOf($q, [StringComparison]::OrdinalIgnoreCase) -ge 0) -or
                ($o.Name.IndexOf($q, [StringComparison]::OrdinalIgnoreCase) -ge 0)
     }
+    $script:CloseView.Filter = [Predicate[object]] { param($o) return [bool]$o.Selected }
 
     # window chrome
     $TitleBar.add_MouseLeftButtonDown({ try { $script:window.DragMove() } catch {} })
     $MinBtn.add_Click({ $script:window.WindowState = 'Minimized' })
     $CloseBtn.add_Click({ $script:window.Close() })
 
-    # theme picker and settings menu
+    # profile menu, theme picker and settings menu
+    $ProfileBtn.add_Click({  Invoke-Safe { if (-not (Test-MenuJustClosed $ProfileBtn))  { Show-ProfileMenu } } })
     $MenuPopup.add_Closed({ $script:MenuClosedAt = Get-Date })
     $ThemeBtn.add_Click({    Invoke-Safe { if (-not (Test-MenuJustClosed $ThemeBtn))    { Show-ThemeMenu } } })
     $SettingsBtn.add_Click({ Invoke-Safe { if (-not (Test-MenuJustClosed $SettingsBtn)) { Show-SettingsMenu } } })
 
-    # search + bulk toggles
+    # search + moving everything at once
     $SearchBox.add_TextChanged({
         $script:SearchText = $SearchBox.Text.Trim()
         $Placeholder.Visibility = if ($SearchBox.Text.Length) { 'Collapsed' } else { 'Visible' }
-        $script:View.Refresh()
+        $script:KeepView.Refresh()
         Update-Empty
     })
-    $AllBtn.add_Click({  Invoke-Safe { foreach ($i in @($script:View)) { $i.Selected = $true } } })
-    $NoneBtn.add_Click({ Invoke-Safe { foreach ($i in @($script:View)) { $i.Selected = $false } } })
+    $AllBtn.add_Click({  Invoke-Safe { foreach ($i in @($script:KeepView))  { $i.Selected = $true } } })
+    $NoneBtn.add_Click({ Invoke-Safe { foreach ($i in @($script:CloseView)) { $i.Selected = $false } } })
     $RefreshBtn.add_Click({ Invoke-Safe { Load-Apps; Update-Stats; Set-Status 'List refreshed.' } })
 
     # actions
@@ -1965,7 +2059,7 @@ try {
             Update-Stats
             if ($script:FirstRun) {
                 Save-Settings
-                Set-Status 'Common background apps are switched on to start with. Change anything you like and it will be remembered.'
+                Set-Status 'Common background apps are in the sidelining list to start with. Move anything you like and it will be remembered.'
             } elseif ($script:ProfileNotFound) {
                 Set-Status "No profile called '$ProfileName', so $($script:ActiveProfile) is selected." 'warn'
             } elseif (Test-Path $SnapshotFile) {
