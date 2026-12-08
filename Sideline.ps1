@@ -364,9 +364,33 @@ function Get-ThemePalette([string]$name) {
     foreach ($k in $t.Keys) { if ($k -ne 'Dark') { $p[$k] = $t[$k] } }
     $p.Hover         = Get-BlendedColor $t.Surface $t.Text 0.06      # a row under the mouse
     $p.AccentSoft    = Get-BlendedColor $t.Surface $t.Accent 0.14    # the "sideline" arrow's backing
-    $p.AccentHover   = Get-BlendedColor $t.Accent $t.OnAccent 0.08   # a row under the mouse, in the sidelining list
-    $p.AccentLine    = Get-BlendedColor $t.Accent $t.OnAccent 0.25   # lines and the "keep" arrow, in the sidelining list
-    $p.OnAccentMuted = Get-BlendedColor $t.Accent $t.OnAccent 0.88   # quieter text in the sidelining list
+    if ($t.Dark) {
+        # Dark themes: a solid accent block and white buttons glare, so the sidelining list is a
+        # dark surface tinted with the accent, and the main button carries the accent instead.
+        $p.Panel        = Get-BlendedColor $t.Surface $t.Accent 0.16
+        $p.PanelHover   = Get-BlendedColor $t.Surface $t.Accent 0.26
+        $p.PanelLine    = Get-BlendedColor $t.Surface $t.Accent 0.34
+        $p.OnPanel      = $t.Text
+        $p.OnPanelMuted = $t.TextMuted
+        $p.ChipOn       = $t.Accent
+        $p.OnChipOn     = $t.OnAccent
+        $p.Primary      = $t.Accent
+        $p.OnPrimary    = $t.OnAccent
+        $p.BarUsed      = Get-BlendedColor $t.Surface2 $t.Text 0.28
+        $p.OnBarUsed    = $t.Text
+    } else {
+        $p.Panel        = $t.Accent
+        $p.PanelHover   = Get-BlendedColor $t.Accent $t.OnAccent 0.08
+        $p.PanelLine    = Get-BlendedColor $t.Accent $t.OnAccent 0.25
+        $p.OnPanel      = $t.OnAccent
+        $p.OnPanelMuted = Get-BlendedColor $t.Accent $t.OnAccent 0.88
+        $p.ChipOn       = $t.OnAccent
+        $p.OnChipOn     = $t.Accent
+        $p.Primary      = $t.Ink
+        $p.OnPrimary    = $t.OnInk
+        $p.BarUsed      = $t.Ink
+        $p.OnBarUsed    = $t.OnInk
+    }
     $p.Scrim         = if ($t.Dark) { '#B3000000' } else { '#73182030' }
     return $p
 }
@@ -705,17 +729,25 @@ function Update-Summary {
     if ($script:Headless) { return }
     $sel = @($script:Items | Where-Object { $_.Selected })
     $mb  = [double](($sel | Measure-Object -Property MemMB -Sum).Sum)
+    $vmb = [double](($sel | Measure-Object -Property VramMB -Sum).Sum)
     $snap = Read-Json $SnapshotFile
     $out  = if ($snap -and $snap.Apps) { @($snap.Apps).Count } else { 0 }
 
     $KeepCount.Text  = [string]($script:Items.Count - $sel.Count)
     $CloseCount.Text = [string]$sel.Count
 
+    # the VRAM half of the headline ("... and 1.6 GB VRAM") only shows when the picked apps hold some
+    $HeadJoin.Text    = ''
+    $HeadAccent2.Text = ''
     if ($sel.Count -gt 0) {
         $verb = if ($out -gt 0) { 'Closing' } else { 'Sidelining' }
         $more = if ($out -gt 0) { ' more' } else { '' }
         $HeadText.Text   = "$verb $($sel.Count)$more app$(Get-Plural $sel.Count) gives you back "
         $HeadAccent.Text = Format-Size $mb
+        if ($vmb -ge 1) {
+            $HeadJoin.Text    = ' and '
+            $HeadAccent2.Text = "$(Format-Size $vmb) VRAM"
+        }
     } elseif ($out -gt 0) {
         $since = ''
         try { $since = ' since ' + ([datetime]$snap.Since).ToString('h:mm tt') } catch {}
@@ -1427,9 +1459,9 @@ $xaml = @'
 
     <!-- The one highlighted action -->
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Background" Value="{DynamicResource Ink}"/>
+      <Setter Property="Background" Value="{DynamicResource Primary}"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="Foreground" Value="{DynamicResource OnInk}"/>
+      <Setter Property="Foreground" Value="{DynamicResource OnPrimary}"/>
       <Setter Property="Padding" Value="22,0"/>
     </Style>
 
@@ -1460,7 +1492,7 @@ $xaml = @'
 
     <!-- Text button that sits on the colored sidelining list -->
     <Style x:Key="GhostOnAccent" TargetType="Button" BasedOn="{StaticResource Ghost}">
-      <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+      <Setter Property="Foreground" Value="{DynamicResource OnPanel}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
@@ -1469,7 +1501,7 @@ $xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentLine}"/>
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource PanelLine}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -1628,7 +1660,7 @@ $xaml = @'
         <!-- What you'll get: the headline, then RAM and VRAM as stays in use / freed / free now -->
         <StackPanel Grid.Row="1" Margin="28,0,28,18">
           <TextBlock FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis" Margin="0,0,0,12">
-            <Run x:Name="HeadText" Text="Pick the apps to sideline"/><Run x:Name="HeadAccent" Text="" Foreground="{DynamicResource AccentText}"/>
+            <Run x:Name="HeadText" Text="Pick the apps to sideline"/><Run x:Name="HeadAccent" Text="" Foreground="{DynamicResource AccentText}"/><Run x:Name="HeadJoin" Text=""/><Run x:Name="HeadAccent2" Text="" Foreground="{DynamicResource AccentText}"/>
           </TextBlock>
           <Grid Height="28">
             <Grid.ColumnDefinitions>
@@ -1643,8 +1675,8 @@ $xaml = @'
                 <ColumnDefinition x:Name="RamFreeCol" Width="1*"/>
               </Grid.ColumnDefinitions>
               <Border Grid.ColumnSpan="3" CornerRadius="8" Background="{DynamicResource Surface}"/>
-              <Border CornerRadius="8,0,0,8" Background="{DynamicResource Ink}">
-                <TextBlock x:Name="RamStaysText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnInk}"/>
+              <Border CornerRadius="8,0,0,8" Background="{DynamicResource BarUsed}">
+                <TextBlock x:Name="RamStaysText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnBarUsed}"/>
               </Border>
               <Border Grid.Column="1" Background="{DynamicResource Accent}">
                 <TextBlock x:Name="RamFreedText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnAccent}"/>
@@ -1665,8 +1697,8 @@ $xaml = @'
                 <ColumnDefinition x:Name="VramFreeCol" Width="1*"/>
               </Grid.ColumnDefinitions>
               <Border Grid.ColumnSpan="3" CornerRadius="8" Background="{DynamicResource Surface}"/>
-              <Border CornerRadius="8,0,0,8" Background="{DynamicResource Ink}">
-                <TextBlock x:Name="VramStaysText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnInk}"/>
+              <Border CornerRadius="8,0,0,8" Background="{DynamicResource BarUsed}">
+                <TextBlock x:Name="VramStaysText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnBarUsed}"/>
               </Border>
               <Border Grid.Column="1" Background="{DynamicResource Accent}">
                 <TextBlock x:Name="VramFreedText" Style="{StaticResource BarText}" Foreground="{DynamicResource OnAccent}"/>
@@ -1782,10 +1814,10 @@ $xaml = @'
           </Border>
 
           <!-- Sidelining -->
-          <Border Grid.Column="2" CornerRadius="16" Background="{DynamicResource Accent}" Padding="16,4,6,8">
+          <Border Grid.Column="2" CornerRadius="16" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource PanelLine}" BorderThickness="1" Padding="16,4,6,8">
             <Border.Resources>
               <Style TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
-                <Setter Property="Foreground" Value="{DynamicResource AccentLine}"/>
+                <Setter Property="Foreground" Value="{DynamicResource PanelLine}"/>
               </Style>
             </Border.Resources>
             <Grid>
@@ -1795,13 +1827,13 @@ $xaml = @'
                 <RowDefinition Height="*"/>
               </Grid.RowDefinitions>
               <Grid Margin="0,0,10,0">
-                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource OnAccent}" VerticalAlignment="Center">
-                  <Run Text="Sidelining"/><Run Text="  ·  " Foreground="{DynamicResource OnAccentMuted}" FontWeight="Normal"/><Run x:Name="CloseCount" Text="0" Foreground="{DynamicResource OnAccentMuted}" FontWeight="SemiBold"/>
+                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource OnPanel}" VerticalAlignment="Center">
+                  <Run Text="Sidelining"/><Run Text="  ·  " Foreground="{DynamicResource OnPanelMuted}" FontWeight="Normal"/><Run x:Name="CloseCount" Text="0" Foreground="{DynamicResource OnPanelMuted}" FontWeight="SemiBold"/>
                 </TextBlock>
                 <Button x:Name="NoneBtn" Style="{StaticResource GhostOnAccent}" HorizontalAlignment="Right"
                         Content="Keep all running" ToolTip="Move every app back to the left list"/>
               </Grid>
-              <Border Grid.Row="1" BorderBrush="{DynamicResource AccentLine}" BorderThickness="0,0,0,1" Margin="0,0,16,0">
+              <Border Grid.Row="1" BorderBrush="{DynamicResource PanelLine}" BorderThickness="0,0,0,1" Margin="0,0,16,0">
                 <Grid>
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="34"/>
@@ -1811,10 +1843,10 @@ $xaml = @'
                     <ColumnDefinition Width="62"/>
                     <ColumnDefinition Width="96"/>
                   </Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="2" Text="APP" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnAccentMuted}"/>
-                  <TextBlock Grid.Column="3" Text="RAM" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnAccentMuted}" HorizontalAlignment="Right"/>
-                  <TextBlock Grid.Column="4" Text="VRAM" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnAccentMuted}" HorizontalAlignment="Right"/>
-                  <TextBlock Grid.Column="5" Text="ON RESTORE" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnAccentMuted}"
+                  <TextBlock Grid.Column="2" Text="APP" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnPanelMuted}"/>
+                  <TextBlock Grid.Column="3" Text="RAM" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnPanelMuted}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="4" Text="VRAM" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnPanelMuted}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="5" Text="ON RESTORE" Style="{StaticResource ColHead}" Foreground="{DynamicResource OnPanelMuted}"
                              HorizontalAlignment="Center" Margin="10,0,0,0"/>
                 </Grid>
               </Border>
@@ -1825,7 +1857,7 @@ $xaml = @'
                       <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" Cursor="Hand" Focusable="False" ToolTip="{Binding Subtitle}">
                         <CheckBox.Template>
                           <ControlTemplate TargetType="CheckBox">
-                            <Border x:Name="row" Height="34" Background="Transparent" BorderBrush="{DynamicResource AccentLine}" BorderThickness="0,0,0,1">
+                            <Border x:Name="row" Height="34" Background="Transparent" BorderBrush="{DynamicResource PanelLine}" BorderThickness="0,0,0,1">
                               <Grid>
                                 <Grid.ColumnDefinitions>
                                   <ColumnDefinition Width="34"/>
@@ -1835,33 +1867,33 @@ $xaml = @'
                                   <ColumnDefinition Width="62"/>
                                   <ColumnDefinition Width="96"/>
                                 </Grid.ColumnDefinitions>
-                                <Border x:Name="back" Width="26" Height="26" CornerRadius="7" Background="{DynamicResource AccentLine}" HorizontalAlignment="Left">
+                                <Border x:Name="back" Width="26" Height="26" CornerRadius="7" Background="{DynamicResource PanelLine}" HorizontalAlignment="Left">
                                   <TextBlock x:Name="arrow" Text="&#xE72B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
-                                             Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                             Foreground="{DynamicResource OnPanel}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <Image Grid.Column="1" Source="{Binding Icon}" Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Center"
                                        RenderOptions.BitmapScalingMode="HighQuality"/>
-                                <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}"
+                                <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource OnPanel}"
                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="3" Text="{Binding MemText}" FontSize="13" Foreground="{DynamicResource OnAccent}"
+                                <TextBlock Grid.Column="3" Text="{Binding MemText}" FontSize="13" Foreground="{DynamicResource OnPanel}"
                                            VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                                <TextBlock Grid.Column="4" Text="{Binding VramText}" FontSize="13" Foreground="{DynamicResource OnAccentMuted}"
+                                <TextBlock Grid.Column="4" Text="{Binding VramText}" FontSize="13" Foreground="{DynamicResource OnPanelMuted}"
                                            VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                 <ToggleButton Grid.Column="5" IsChecked="{Binding NoRestore, Mode=TwoWay}" Cursor="Hand" Focusable="False"
                                               VerticalAlignment="Center" HorizontalAlignment="Right" Width="86" Height="22">
                                   <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                      <Border x:Name="chip" CornerRadius="11" Background="Transparent" BorderBrush="{DynamicResource OnAccentMuted}" BorderThickness="1"
+                                      <Border x:Name="chip" CornerRadius="11" Background="Transparent" BorderBrush="{DynamicResource OnPanelMuted}" BorderThickness="1"
                                               ToolTip="Comes back when you hit Restore. Click to leave it closed instead.">
-                                        <TextBlock x:Name="label" Text="Comes back" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}"
+                                        <TextBlock x:Name="label" Text="Comes back" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OnPanel}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                       </Border>
                                       <ControlTemplate.Triggers>
                                         <Trigger Property="IsChecked" Value="True">
-                                          <Setter TargetName="chip" Property="Background" Value="{DynamicResource OnAccent}"/>
-                                          <Setter TargetName="chip" Property="BorderBrush" Value="{DynamicResource OnAccent}"/>
+                                          <Setter TargetName="chip" Property="Background" Value="{DynamicResource ChipOn}"/>
+                                          <Setter TargetName="chip" Property="BorderBrush" Value="{DynamicResource ChipOn}"/>
                                           <Setter TargetName="label" Property="Text" Value="Stays closed"/>
-                                          <Setter TargetName="label" Property="Foreground" Value="{DynamicResource Accent}"/>
+                                          <Setter TargetName="label" Property="Foreground" Value="{DynamicResource OnChipOn}"/>
                                           <Setter TargetName="chip" Property="ToolTip"
                                                   Value="Closes and stays closed after Restore. Click to bring it back with the rest."/>
                                         </Trigger>
@@ -1873,9 +1905,9 @@ $xaml = @'
                             </Border>
                             <ControlTemplate.Triggers>
                               <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="row" Property="Background" Value="{DynamicResource AccentHover}"/>
-                                <Setter TargetName="back" Property="Background" Value="{DynamicResource OnAccent}"/>
-                                <Setter TargetName="arrow" Property="Foreground" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="row" Property="Background" Value="{DynamicResource PanelHover}"/>
+                                <Setter TargetName="back" Property="Background" Value="{DynamicResource ChipOn}"/>
+                                <Setter TargetName="arrow" Property="Foreground" Value="{DynamicResource OnChipOn}"/>
                               </Trigger>
                             </ControlTemplate.Triggers>
                           </ControlTemplate>
@@ -1886,7 +1918,7 @@ $xaml = @'
                 </ItemsControl>
               </ScrollViewer>
               <TextBlock x:Name="CloseEmpty" Grid.Row="2" Text="Nothing picked yet. Click an app on the left to sideline it."
-                         Foreground="{DynamicResource OnAccentMuted}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center"
+                         Foreground="{DynamicResource OnPanelMuted}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center"
                          HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20,0,30,0" Visibility="Collapsed"/>
             </Grid>
           </Border>
@@ -1951,7 +1983,7 @@ $xaml = @'
 function Initialize-Window {
     $script:window = [Windows.Markup.XamlReader]::Parse($xaml)
 
-    foreach ($n in 'TitleBar', 'ProfileBtn', 'ThemeBtn', 'SettingsBtn', 'MinBtn', 'CloseBtn', 'HeadText', 'HeadAccent',
+    foreach ($n in 'TitleBar', 'ProfileBtn', 'ThemeBtn', 'SettingsBtn', 'MinBtn', 'CloseBtn', 'HeadText', 'HeadAccent', 'HeadJoin', 'HeadAccent2',
                    'RamStaysCol', 'RamFreedCol', 'RamFreeCol', 'RamStaysText', 'RamFreedText', 'RamFreeText',
                    'VramRow', 'VramStaysCol', 'VramFreedCol', 'VramFreeCol', 'VramStaysText', 'VramFreedText', 'VramFreeText',
                    'KeepCount', 'Placeholder', 'SearchBox', 'RefreshBtn', 'AllBtn', 'KeepList', 'KeepEmpty',
