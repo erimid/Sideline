@@ -27,6 +27,20 @@ jobs:
           $r = Invoke-Pester ./tests -Output Detailed -PassThru
           if ($r.FailedCount -gt 0) { exit 1 }
 
+      # Builds the real window and paints it in every theme, with made-up apps in the list
+      - name: Render the window in every theme
+        shell: powershell
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force | Out-Null } catch { Write-Host "Couldn't change the screen size: $_" }
+          ./tools/screenshot.ps1 -OutDir dist/screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sideline-screenshots
+          path: dist/screenshots/*.png
+          if-no-files-found: warn
+
   build:
     runs-on: windows-latest
     steps:
