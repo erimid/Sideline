@@ -225,8 +225,9 @@ Describe 'Memory bars' {
         Get-Plural 9 | Should -Be 's'
     }
     It 'keeps the two lists as separate views of the same apps' {
-        $script:KeepView  | Should -Not -BeNullOrEmpty
-        $script:CloseView | Should -Not -BeNullOrEmpty
+        # An empty view sends nothing down the pipe, so test the variable itself
+        ($null -ne $script:KeepView)  | Should -BeTrue
+        ($null -ne $script:CloseView) | Should -BeTrue
         [object]::ReferenceEquals($script:KeepView, $script:CloseView) | Should -BeFalse
     }
 }
