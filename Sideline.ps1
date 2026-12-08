@@ -9,14 +9,22 @@
     Settings and snapshot live in %APPDATA%\Sideline (moved from %APPDATA%\AIMode if found)
 #>
 
+param(
+    # Start with the window minimized (used by "Start with Windows")
+    [switch]$Minimized
+)
+
 $ErrorActionPreference = 'Continue'
+
+# Set by Sideline.exe when Sideline is installed; shortcuts and "Run as admin" then go through it
+$script:Launcher = if ($env:SIDELINE_LAUNCHER -and (Test-Path -LiteralPath $env:SIDELINE_LAUNCHER)) { $env:SIDELINE_LAUNCHER } else { $null }
 
 # Set SIDELINE_TEST=1 to dot-source this file for tests without opening the window
 $script:TestMode = $env:SIDELINE_TEST -eq '1'
 
 # WPF needs a single-threaded apartment
 if (-not $script:TestMode -and [Threading.Thread]::CurrentThread.ApartmentState -ne 'STA') {
-    Start-Process powershell.exe -ArgumentList "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+    Start-Process powershell.exe -ArgumentList ("-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`"" + $(if ($Minimized) { ' -Minimized' } else { '' }))
     return
 }
 
@@ -618,16 +626,26 @@ function New-DesktopShortcut {
     $ws  = New-Object -ComObject WScript.Shell
     $lnkPath = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Sideline.lnk'
     $lnk = $ws.CreateShortcut($lnkPath)
-    $lnk.TargetPath       = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
-    $lnk.Arguments        = "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+    if ($script:Launcher) {
+        $lnk.TargetPath   = $script:Launcher
+        $lnk.IconLocation = "$($script:Launcher),0"
+    } else {
+        $lnk.TargetPath   = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+        $lnk.Arguments    = "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+        $lnk.IconLocation = "$env:WINDIR\System32\imageres.dll,76"
+    }
     $lnk.WorkingDirectory = Split-Path -Parent $PSCommandPath
-    $lnk.IconLocation     = "$env:WINDIR\System32\imageres.dll,76"
     $lnk.Description      = 'Close background apps for local AI, restore them after'
     $lnk.Save()
     Set-Status 'Shortcut added to your desktop. Right-click it to pin to Start or the taskbar.' 'ok'
 }
 
 function Restart-AsAdmin {
+    if ($script:Launcher) {
+        Start-Process -FilePath $script:Launcher -Verb RunAs -ErrorAction Stop
+        $window.Close()
+        return
+    }
     Start-Process powershell.exe -Verb RunAs -ArgumentList "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`"" -ErrorAction Stop
     $window.Close()
 }
@@ -1044,6 +1062,7 @@ try {
         }
     })
 
+    if ($Minimized) { $window.WindowState = 'Minimized' }
     [void]$window.ShowDialog()
 }
 catch {

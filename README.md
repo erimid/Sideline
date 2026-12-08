@@ -41,11 +41,25 @@ ones, see [Settings](#settings).
 
 ## Install
 
-1. Download the latest release zip from the **Releases** page and extract it anywhere.
-2. Right-click the zip **before extracting** → **Properties** → tick **Unblock** → **OK**.
+### Installer (recommended)
+
+1. Download **Sideline-Setup-x.y.z.exe** from the [Releases](https://github.com/erimid/sideline/releases) page.
+2. Run it. It installs for your user only, so it doesn't need admin rights.
+3. Choose whether you want a desktop shortcut, and whether Sideline should start minimized when you sign in.
+
+Sideline then shows up in the Start menu, and you can uninstall it from **Settings → Apps** like any other app.
+
+> **Windows SmartScreen will warn you.** The installer isn't code-signed yet, so Windows shows
+> "Windows protected your PC" the first time. Click **More info → Run anyway**. The installer is
+> built by GitHub Actions straight from this repository's code, and you can check how in
+> [`.github/workflows/release.yml`](.github/workflows/release.yml).
+
+### Portable
+
+1. Download **Sideline-x.y.z-portable.zip** from the Releases page.
+2. Right-click the zip **before extracting**, choose **Properties**, tick **Unblock**, then click **OK**.
    Windows marks downloaded scripts as untrusted, and this stops the security warning.
-3. Double-click **Start Sideline.bat**.
-4. Optional: click **Add desktop shortcut** in the app.
+3. Extract it anywhere and double-click **Sideline.exe**, or **Start Sideline.bat**.
 
 Some RGB and peripheral software runs as admin. To close those, click **Run as admin** in the
 title bar. Apps you restore will still start as a normal user.
@@ -79,7 +93,9 @@ Restart Sideline after editing the file.
 
 ## Uninstall
 
-Delete the folder you extracted, the desktop shortcut if you made one, and `%APPDATA%\Sideline`.
+Installed: uninstall from **Settings → Apps**. It asks whether to delete your settings too.
+
+Portable: delete the folder you extracted, the desktop shortcut if you made one, and `%APPDATA%\Sideline`.
 
 ## Good to know
 
@@ -99,6 +115,14 @@ Install-Module PSScriptAnalyzer -Scope CurrentUser
 Invoke-Pester ./tests
 Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
 ```
+
+To build `Sideline.exe`, the installer and the portable zip into `dist\` (needs [Inno Setup 6](https://jrsoftware.org/isdl.php)):
+
+```powershell
+./tools/build.ps1 -Version 0.2.0
+```
+
+Pushing a tag like `v0.2.0` builds the same files on GitHub and publishes them as a release.
 
 Setting `SIDELINE_TEST=1` lets the tests load the script's functions without opening the window.
 

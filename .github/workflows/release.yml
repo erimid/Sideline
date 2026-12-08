@@ -1,0 +1,33 @@
+name: Release
+
+# Push a tag like v0.2.0 and this builds the installer and portable zip and publishes a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Inno Setup
+        shell: powershell
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build
+        shell: powershell
+        run: ./tools/build.ps1 -Version ("${{ github.ref_name }}".TrimStart('v'))
+
+      - name: Publish release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ github.ref_name }}"
+          gh release create $v (Get-ChildItem dist\Sideline-Setup-*.exe).FullName (Get-ChildItem dist\*-portable.zip).FullName `
+            --title "Sideline $v" --generate-notes

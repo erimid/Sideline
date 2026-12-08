@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -25,3 +26,24 @@ jobs:
           Import-Module Pester -MinimumVersion 5.5
           $r = Invoke-Pester ./tests -Output Detailed -PassThru
           if ($r.FailedCount -gt 0) { exit 1 }
+
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Inno Setup
+        shell: powershell
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build exe, installer and portable zip
+        shell: powershell
+        run: ./tools/build.ps1 -Version "0.0.0-ci.${{ github.run_number }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sideline-build
+          path: |
+            dist/*.exe
+            dist/*.zip

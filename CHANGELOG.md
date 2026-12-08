@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Windows app
+- `Sideline.exe` launcher with its own icon. It starts the script with no console window and passes arguments through.
+- Installer (Inno Setup): per-user install with no admin prompt, a Start menu entry, an optional desktop shortcut, optional start minimized at sign-in, and an uninstaller that asks before deleting settings.
+- New `-Minimized` switch.
+- Desktop shortcuts and **Run as admin** go through `Sideline.exe` when it is installed.
+- GitHub Actions builds the installer and portable zip on every PR, and publishes a release for every `v*` tag.
+
 ### Renamed
 - AI Mode is now Sideline. The main button is **Sideline apps**. Settings and any pending snapshot are copied over from `%APPDATA%\AIMode` on first launch.
 
