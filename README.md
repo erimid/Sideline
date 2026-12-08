@@ -170,6 +170,9 @@ To see the window in every theme without touching your apps or settings, render 
 The list is filled with made-up apps. GitHub runs this on every pull request and keeps the images as the
 `sideline-screenshots` artifact.
 
+The images in `docs/screenshots` come from the same script. To refresh them, run the **Screenshots** workflow from the
+Actions tab, or add the `screenshots` label to a pull request, and GitHub commits the new images to that branch.
+
 ```powershell
 powershell -STA -File tools\screenshot.ps1
 ```
