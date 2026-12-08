@@ -380,12 +380,13 @@ function Set-Theme([string]$name) {
     if ($script:Headless -or -not $script:window) { return }
     $res = $script:window.Resources
     foreach ($key in @($script:Palette.Keys)) {
-        $brush = New-Object System.Windows.Media.SolidColorBrush (
+        # ::new, not New-Object: New-Object hands back a wrapped object, and the resource table would store the wrapper
+        $brush = [System.Windows.Media.SolidColorBrush]::new(
             [System.Windows.Media.Color][System.Windows.Media.ColorConverter]::ConvertFromString($script:Palette[$key]))
         $brush.Freeze()
         $res[$key] = $brush
     }
-    $accent = New-Object System.Windows.Media.LinearGradientBrush (
+    $accent = [System.Windows.Media.LinearGradientBrush]::new(
         [System.Windows.Media.Color][System.Windows.Media.ColorConverter]::ConvertFromString($script:Palette.Accent),
         [System.Windows.Media.Color][System.Windows.Media.ColorConverter]::ConvertFromString($script:Palette.Accent2),
         45.0)
@@ -1057,7 +1058,7 @@ function New-MenuText([string]$text, [double]$size = 12.5) {
 #   Text, Action (scriptblock, sees $item), and optionally Glyph (icon character), Swatch (theme
 #   name to preview), Checked, Disabled, Tip, KeepOpen (don't close the menu on click)
 function New-MenuRow($item) {
-    $row = New-Object System.Windows.Controls.DockPanel
+    $row = [System.Windows.Controls.DockPanel]::new()   # not New-Object: it becomes a button's Content, which takes any object
     $row.LastChildFill = $true
 
     $check = New-MenuText ([string][char]0xE73E) 11
