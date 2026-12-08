@@ -671,7 +671,10 @@ function Update-Summary {
     if (-not $mb) { $mb = 0 }
     $FreeValue.Text = Format-Size $mb
     $vmb = ($sel | Measure-Object -Property VramMB -Sum).Sum
-    $FreeSub.Text   = '{0} app{1} switched on' -f $sel.Count, $(if ($sel.Count -eq 1) { '' } else { 's' })
+    $FreeSub.Text   = if ($sel.Count -eq 0) { 'Switch on an app to close it' }
+                      else { '{0} app{1} switched on' -f $sel.Count, $(if ($sel.Count -eq 1) { '' } else { 's' }) }
+    # green only when there's something to gain
+    Set-ThemeColor $FreeValue 'Foreground' $(if ($sel.Count -gt 0) { 'Ok' } else { 'TextFaint' })
     if ($vmb -ge 1) { $FreeSub.Text += "  ·  $(Format-Size $vmb) VRAM" }
     $EnterBtn.IsEnabled = ($sel.Count -gt 0) -and (-not $script:Busy)
 }
