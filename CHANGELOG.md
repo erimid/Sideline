@@ -5,8 +5,9 @@
 ### New look
 - **Two lists:** apps that keep running on the left, apps to sideline on the right. Click an app to move it to the other side. **Sideline all** and **Keep all running** move everything at once.
 - **Compact rows with columns:** each list has labeled APP, RAM and VRAM columns, and rows are about a third shorter, so many more apps fit without scrolling.
-- **Memory bars:** RAM and VRAM each show what stays in use, what sidelining will free, and what's free already. The headline says how much you get back.
+- **Memory bars:** RAM and VRAM each show what stays in use, what sidelining will free, and what's free already. The headline says how much RAM and VRAM you get back.
 - **Color themes:** Midnight (dark, the default), Graphite, Ember and Forest (dark), Daylight and Sand (light), and **Match Windows**. Pick one from the palette button in the title bar. It's saved as `Theme` in settings.json.
+- **Dark themes stay dark:** the sidelining list is a dark panel tinted with the theme color and the main button uses the theme color, so nothing glares.
 - **The highlighted button is the next step:** **Sideline apps** normally, **Restore** while apps are sidelined.
 - **Profile button:** profiles moved from a row of pills to one button in the title bar, with new, rename and delete in its menu.
 - **Settings menu (the gear):** Restore apps minimized, Add desktop shortcut, Open settings folder and Restart as administrator moved here.
