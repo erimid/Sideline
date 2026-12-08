@@ -1,0 +1,23 @@
+# Changelog
+
+## Unreleased
+
+### Renamed
+- AI Mode is now Sideline. The main button is **Sideline apps**. Settings and any pending snapshot are copied over from `%APPDATA%\AIMode` on first launch.
+
+### Safety
+- Added a built-in protected list that is never shown or closed: local AI runtimes (Ollama, LM Studio, llama.cpp server, KoboldCpp, Python, Jan, GPT4All, AnythingLLM, Msty), anti-cheat, antivirus tray apps, VPN clients, password managers, audio mixers and drivers, screen readers and AutoHotkey.
+- New `NeverClose` and `AllowClose` lists in `settings.json` to add to or take things off the protected list.
+- Tray apps are now asked to quit (`WM_CLOSE` to their hidden windows, like `taskkill` without `/f`) and only force-ended if they are still running after 6 seconds. Helper processes with no windows get 1.5 seconds.
+- Only processes outside the Windows folder are ever ended, even if they share a name with a listed app.
+
+### Restore
+- Apps that fail to start stay in the snapshot, so Restore can be retried instead of forgetting them.
+- Apps installed in versioned folders (Discord and other Squirrel apps) are restored through their stable `Update.exe` launcher after an update.
+- If an app's exe has moved, Restore falls back to a Start menu shortcut for it.
+- One-time launch arguments (links such as `discord://`, URLs, updater and Electron child-process flags) are no longer replayed.
+- When running as admin, apps that need arguments are now also restored as a normal user, through a temporary shortcut opened by Explorer.
+
+### Project
+- MIT license, README, Pester tests, PSScriptAnalyzer settings and a GitHub Actions workflow.
+- `settings.json` now carries a `Version` field.
