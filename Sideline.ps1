@@ -5,13 +5,25 @@
     - Toggle which apps should close (your choices are remembered).
     - "Sideline apps" saves a snapshot of those apps, closes them, and shows what you freed.
     - "Restore apps" relaunches everything from the snapshot (even after a reboot).
+    - Profiles (AI, Gaming, your own) each remember their own set of apps.
+
+    Command line (also works through Sideline.exe, e.g. in a shortcut or a script):
+      Sideline.ps1 -Profile Gaming            open the window with the Gaming profile selected
+      Sideline.ps1 -Sideline [-Profile AI]    close the profile's apps without opening the window
+      Sideline.ps1 -Restore                   bring sidelined apps back without opening the window
 
     Settings and snapshot live in %APPDATA%\Sideline (moved from %APPDATA%\AIMode if found)
 #>
 
 param(
     # Start with the window minimized (used by "Start with Windows")
-    [switch]$Minimized
+    [switch]$Minimized,
+    # Profile to use (the last one used if left out)
+    [Alias('Profile')][string]$ProfileName,
+    # Close the profile's apps without showing the window
+    [switch]$Sideline,
+    # Bring sidelined apps back without showing the window
+    [switch]$Restore
 )
 
 $ErrorActionPreference = 'Continue'
@@ -24,9 +36,17 @@ $script:TestMode = $env:SIDELINE_TEST -eq '1'
 
 # WPF needs a single-threaded apartment
 if (-not $script:TestMode -and [Threading.Thread]::CurrentThread.ApartmentState -ne 'STA') {
-    Start-Process powershell.exe -ArgumentList ("-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`"" + $(if ($Minimized) { ' -Minimized' } else { '' }))
+    $fwd = "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+    if ($Minimized)   { $fwd += ' -Minimized' }
+    if ($Sideline)    { $fwd += ' -Sideline' }
+    if ($Restore)     { $fwd += ' -Restore' }
+    if ($ProfileName) { $fwd += " -Profile `"$ProfileName`"" }
+    Start-Process powershell.exe -ArgumentList $fwd
     return
 }
+
+# -Sideline / -Restore run without a window
+$script:Headless = [bool]($Sideline -or $Restore)
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Drawing
 
@@ -160,6 +180,7 @@ if (-not (Test-Path $DataDir)) {
 $SettingsFile = Join-Path $DataDir 'settings.json'
 $SnapshotFile = Join-Path $DataDir 'snapshot.json'
 $LogFile      = Join-Path $DataDir 'error.log'
+$ActivityLog  = Join-Path $DataDir 'activity.log'   # what -Sideline / -Restore did, since they have no window
 
 # Switched ON the first time they're seen running
 $DefaultClose = @(
@@ -167,6 +188,12 @@ $DefaultClose = @(
     'EADesktop', 'upc', 'GalaxyClient', 'Spotify', 'Slack', 'Teams', 'ms-teams', 'Zoom',
     'lghub', 'lghub_agent', 'iCUE', 'SignalRgb', 'wallpaper32', 'wallpaper64',
     'OneDrive', 'Dropbox', 'obs64', 'NVIDIA Overlay', 'PhoneExperienceHost'
+)
+
+# Starting point for the Gaming profile: keeps game launchers, voice chat and overlays running
+$DefaultGamingClose = @(
+    'Spotify', 'Slack', 'Teams', 'ms-teams', 'Zoom', 'OneDrive', 'Dropbox', 'wallpaper32', 'wallpaper64',
+    'PhoneExperienceHost', 'Creative Cloud', 'Adobe Desktop Service', 'CCXProcess'
 )
 
 # Never shown (closing these breaks Windows or this app)
@@ -209,13 +236,48 @@ function New-NameSet($names) {
     return ,$set
 }
 
-$SettingsVersion = 1
+$SettingsVersion = 2
 $saved = Read-Json $SettingsFile
-$script:FirstRun   = -not ($saved -and $saved.PSObject.Properties['CloseList'])
-$script:CloseList  = New-NameSet $(if ($script:FirstRun) { $DefaultClose } else { $saved.CloseList })
+$script:FirstRun = -not ($saved -and ($saved.PSObject.Properties['Profiles'] -or $saved.PSObject.Properties['CloseList']))
+
+# Profiles: name -> @{ CloseList; NoRestore }. $script:CloseList and $script:NoRestore always point
+# at the active profile's sets, so the rest of the script doesn't need to know about profiles.
+$script:Profiles = [ordered]@{}
+function New-ProfileData($close, $noRestore) { @{ CloseList = (New-NameSet $close); NoRestore = (New-NameSet $noRestore) } }
+
+if ($saved -and $saved.PSObject.Properties['Profiles'] -and $saved.Profiles) {
+    foreach ($prop in $saved.Profiles.PSObject.Properties) {
+        $script:Profiles[$prop.Name] = New-ProfileData $prop.Value.CloseList $prop.Value.NoRestore
+    }
+} elseif (-not $script:FirstRun) {
+    # settings from version 1: one list, which becomes the AI profile
+    $script:Profiles['AI']     = New-ProfileData $saved.CloseList $(if ($saved.PSObject.Properties['NoRestore']) { $saved.NoRestore })
+    $script:Profiles['Gaming'] = New-ProfileData $DefaultGamingClose @()
+}
+if ($script:Profiles.Count -eq 0) {
+    $script:Profiles['AI']     = New-ProfileData $DefaultClose @()
+    $script:Profiles['Gaming'] = New-ProfileData $DefaultGamingClose @()
+}
+
+function Find-ProfileName([string]$name) {
+    if (-not $name) { return $null }
+    foreach ($k in $script:Profiles.Keys) { if ($k -ieq $name) { return $k } }
+    return $null
+}
+
+function Select-Profile([string]$name) {
+    $k = Find-ProfileName $name
+    if (-not $k) { $k = @($script:Profiles.Keys)[0] }
+    $script:ActiveProfile = $k
+    $script:CloseList = $script:Profiles[$k].CloseList
+    $script:NoRestore = $script:Profiles[$k].NoRestore
+}
+
+$script:ProfileNotFound = $ProfileName -and -not (Find-ProfileName $ProfileName)
+Select-Profile $(if ($ProfileName) { $ProfileName } elseif ($saved -and $saved.PSObject.Properties['ActiveProfile']) { $saved.ActiveProfile })
+
 $script:NeverClose = New-NameSet $(if ($saved -and $saved.PSObject.Properties['NeverClose']) { $saved.NeverClose })
 $script:AllowClose = New-NameSet $(if ($saved -and $saved.PSObject.Properties['AllowClose']) { $saved.AllowClose })
-$script:NoRestore  = New-NameSet $(if ($saved -and $saved.PSObject.Properties['NoRestore']) { $saved.NoRestore })
 $script:RestoreMinimized = [bool]($saved -and $saved.PSObject.Properties['RestoreMinimized'] -and $saved.RestoreMinimized)
 
 # Everything hidden from the list and never closed: Windows bits, the built-in protected list and
@@ -225,12 +287,16 @@ foreach ($n in $script:AllowClose) { if ($Excluded -notcontains $n) { [void]$scr
 foreach ($n in $script:NeverClose) { [void]$script:Hidden.Add($n) }
 
 function Save-Settings {
+    $profiles = [ordered]@{}
+    foreach ($k in $script:Profiles.Keys) {
+        $profiles[$k] = [ordered]@{ CloseList = @($script:Profiles[$k].CloseList); NoRestore = @($script:Profiles[$k].NoRestore) }
+    }
     Write-Json ([pscustomobject]@{
-        Version    = $SettingsVersion
-        CloseList  = @($script:CloseList)
-        NeverClose = @($script:NeverClose)
-        AllowClose = @($script:AllowClose)
-        NoRestore  = @($script:NoRestore)
+        Version       = $SettingsVersion
+        ActiveProfile = $script:ActiveProfile
+        Profiles      = $profiles
+        NeverClose    = @($script:NeverClose)
+        AllowClose    = @($script:AllowClose)
         RestoreMinimized = $script:RestoreMinimized
     }) $SettingsFile
 }
@@ -376,7 +442,13 @@ function Invoke-Safe([scriptblock]$Action) {
         $script:Busy = $false
         Set-Status "Something went wrong: $($_.Exception.Message)" 'err'
         Update-Summary; Update-Mode
+        if ($script:Headless) { Stop-Headless }
     }
+}
+
+# Ends a -Sideline / -Restore run once its work (and any timers it needed) is done
+function Stop-Headless {
+    if ($script:Headless) { [System.Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() }
 }
 
 function Invoke-Later([int]$ms, [scriptblock]$Action) {
@@ -389,12 +461,17 @@ function Invoke-Later([int]$ms, [scriptblock]$Action) {
 
 # ---------------------------------------------------------------- UI updates
 function Set-Status([string]$msg, [string]$kind = 'info') {
+    if ($script:Headless) {
+        try { Add-Content -Path $ActivityLog -Value ("[{0}] {1}" -f (Get-Date -Format s), $msg) } catch {}
+        return
+    }
     $c = switch ($kind) { 'ok' { '#3DDC97' } 'warn' { '#FFB547' } 'err' { '#FF5C7A' } default { '#6B7183' } }
     $StatusDot.Fill  = Get-Brush $c
     $StatusText.Text = $msg
 }
 
 function Update-Summary {
+    if ($script:Headless) { return }
     $sel = @($script:Items | Where-Object { $_.Selected })
     $mb = ($sel | Measure-Object -Property MemMB -Sum).Sum
     if (-not $mb) { $mb = 0 }
@@ -404,6 +481,7 @@ function Update-Summary {
 }
 
 function Update-Mode {
+    if ($script:Headless) { return }
     $snap = Read-Json $SnapshotFile
     $apps = if ($snap -and $snap.Apps) { @($snap.Apps) } else { @() }
     if ($apps.Count -gt 0) {
@@ -430,6 +508,7 @@ function Update-Mode {
 }
 
 function Update-Stats {
+    if ($script:Headless) { return }
     try {
         $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
         $total = $os.TotalVisibleMemorySize / 1024
@@ -448,6 +527,7 @@ function Update-Stats {
 }
 
 function Update-Empty {
+    if ($script:Headless) { return }
     $EmptyText.Visibility = if ($script:View.IsEmpty) { 'Visible' } else { 'Collapsed' }
 }
 
@@ -506,7 +586,11 @@ function Load-Apps {
 # ---------------------------------------------------------------- actions
 function Start-Sideline {
     $targets = @($script:Items | Where-Object { $_.Selected })
-    if ($targets.Count -eq 0) { Set-Status 'Switch on at least one app to close.' 'warn'; return }
+    if ($targets.Count -eq 0) {
+        Set-Status $(if ($script:Headless) { "Nothing to close: none of the $($script:ActiveProfile) profile's apps are running." } else { 'Switch on at least one app to close.' }) 'warn'
+        Stop-Headless
+        return
+    }
 
     $script:Busy = $true
     Update-Summary; Update-Mode
@@ -610,6 +694,7 @@ function Complete-Close {
     Set-Status $msg $kind
 
     Update-Mode
+    if ($script:Headless) { Stop-Headless; return }
     Invoke-Later 800 { Load-Apps; Update-Stats }
 }
 
@@ -693,7 +778,11 @@ function Restore-Entry($a) {
 function Restore-Apps {
     $snap = Read-Json $SnapshotFile
     $apps = if ($snap -and $snap.Apps) { @($snap.Apps) } else { @() }
-    if ($apps.Count -eq 0) { Update-Mode; return }
+    if ($apps.Count -eq 0) {
+        if ($script:Headless) { Set-Status 'Nothing to restore.'; Stop-Headless }
+        Update-Mode
+        return
+    }
 
     $running = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     foreach ($p in (Get-SessionProcesses)) { if ($p.ExecutablePath) { [void]$running.Add($p.ExecutablePath) } }
@@ -721,8 +810,87 @@ function Restore-Apps {
         $started = @($apps | Where-Object { $failed -notcontains $_ })
         Start-MinimizeWatch @($started | ForEach-Object { Get-AppFolder $_ })
     }
+    if ($script:Headless) {
+        # stay alive long enough for the minimize watcher and temp shortcut clean-up
+        Invoke-Later 21000 { Remove-TempLinks 15; Stop-Headless }
+        return
+    }
     Invoke-Later 3000 { Load-Apps; Update-Stats }
     Invoke-Later 20000 { Remove-TempLinks 15 }
+}
+
+# ---------------------------------------------------------------- profiles
+function Read-ProfileName([string]$prompt, [string]$default = '') {
+    Add-Type -AssemblyName Microsoft.VisualBasic
+    $n = [Microsoft.VisualBasic.Interaction]::InputBox($prompt, 'Sideline', $default)
+    if ($n) { $n = $n.Trim() }
+    if (-not $n) { return $null }
+    if ($n -match '["\\]') { Set-Status 'Profile names can''t contain quotes or backslashes.' 'warn'; return $null }
+    return $n
+}
+
+function Switch-Profile([string]$name) {
+    Select-Profile $name
+    Save-Settings
+    Update-ProfileBar
+    Load-Apps
+    Set-Status "Switched to the $($script:ActiveProfile) profile."
+}
+
+function New-SidelineProfile {
+    $n = Read-ProfileName 'Name for the new profile (it starts with the apps switched on now):'
+    if (-not $n) { return }
+    if (Find-ProfileName $n) { Set-Status "There's already a profile called $n." 'warn'; return }
+    $script:Profiles[$n] = New-ProfileData @($script:CloseList) @($script:NoRestore)
+    Switch-Profile $n
+}
+
+function Rename-SidelineProfile([string]$old) {
+    $n = Read-ProfileName "New name for the $old profile:" $old
+    if (-not $n -or $n -ceq $old) { return }
+    if ((Find-ProfileName $n) -and -not ($n -ieq $old)) { Set-Status "There's already a profile called $n." 'warn'; return }
+    $copy = [ordered]@{}
+    foreach ($k in $script:Profiles.Keys) { if ($k -eq $old) { $copy[$n] = $script:Profiles[$k] } else { $copy[$k] = $script:Profiles[$k] } }
+    $script:Profiles = $copy
+    Switch-Profile $(if ($script:ActiveProfile -eq $old) { $n } else { $script:ActiveProfile })
+}
+
+function Remove-SidelineProfile([string]$name) {
+    if ($script:Profiles.Count -le 1) { Set-Status 'You need at least one profile.' 'warn'; return }
+    $ok = [System.Windows.MessageBox]::Show("Delete the $name profile?", 'Sideline', 'YesNo', 'Question')
+    if ($ok -ne 'Yes') { return }
+    $script:Profiles.Remove($name)
+    Switch-Profile $(if ($script:ActiveProfile -eq $name) { @($script:Profiles.Keys)[0] } else { $script:ActiveProfile })
+}
+
+function Update-ProfileBar {
+    if ($script:Headless -or -not $ProfileBar) { return }
+    $ProfileBar.Children.Clear()
+    foreach ($k in @($script:Profiles.Keys)) {
+        $b = New-Object System.Windows.Controls.Button
+        $b.Content = $k
+        $b.Tag     = $k
+        $b.Style   = $window.FindResource($(if ($k -eq $script:ActiveProfile) { 'PillActive' } else { 'Pill' }))
+        $b.ToolTip = 'Right-click to rename or delete'
+        $b.add_Click({ param($s, $e) Invoke-Safe { if ($s.Tag -ne $script:ActiveProfile) { Switch-Profile $s.Tag } } })
+
+        $menu = New-Object System.Windows.Controls.ContextMenu
+        $ren  = New-Object System.Windows.Controls.MenuItem; $ren.Header = 'Rename'; $ren.Tag = $k
+        $ren.add_Click({ param($s, $e) Invoke-Safe { Rename-SidelineProfile $s.Tag } })
+        $del  = New-Object System.Windows.Controls.MenuItem; $del.Header = 'Delete'; $del.Tag = $k
+        $del.IsEnabled = $script:Profiles.Count -gt 1
+        $del.add_Click({ param($s, $e) Invoke-Safe { Remove-SidelineProfile $s.Tag } })
+        [void]$menu.Items.Add($ren); [void]$menu.Items.Add($del)
+        $b.ContextMenu = $menu
+
+        [void]$ProfileBar.Children.Add($b)
+    }
+    $add = New-Object System.Windows.Controls.Button
+    $add.Content = '+ New'
+    $add.Style   = $window.FindResource('Ghost')
+    $add.ToolTip = 'New profile from the apps switched on now'
+    $add.add_Click({ Invoke-Safe { New-SidelineProfile } })
+    [void]$ProfileBar.Children.Add($add)
 }
 
 function New-DesktopShortcut {
@@ -835,6 +1003,37 @@ $xaml = @'
       <Setter Property="Width" Value="38"/>
       <Setter Property="Height" Value="30"/>
       <Setter Property="Padding" Value="0"/>
+    </Style>
+
+    <Style x:Key="Pill" TargetType="Button">
+      <Setter Property="Foreground" Value="#9AA0B2"/>
+      <Setter Property="Background" Value="#151822"/>
+      <Setter Property="BorderBrush" Value="#222634"/>
+      <Setter Property="Padding" Value="12,5"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="1" CornerRadius="14" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.85"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="PillActive" TargetType="Button" BasedOn="{StaticResource Pill}">
+      <Setter Property="Background" Value="{StaticResource Accent}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="White"/>
     </Style>
 
     <Style x:Key="Card" TargetType="Border">
@@ -980,8 +1179,17 @@ $xaml = @'
           </Border>
         </UniformGrid>
 
-        <!-- Toolbar -->
-        <Grid Grid.Row="3">
+        <!-- Profiles + toolbar -->
+        <StackPanel Grid.Row="3">
+        <Grid Margin="0,0,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="PROFILE" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="2,0,12,0"/>
+          <WrapPanel x:Name="ProfileBar" Grid.Column="1" VerticalAlignment="Center"/>
+        </Grid>
+        <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
@@ -1003,6 +1211,7 @@ $xaml = @'
                     FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE72C;" FontSize="13"/>
           </StackPanel>
         </Grid>
+        </StackPanel>
 
         <!-- App list -->
         <Grid Grid.Row="4" Margin="0,10,0,0">
@@ -1149,12 +1358,34 @@ $xaml = @'
 
 # ---------------------------------------------------------------- main
 if ($script:TestMode) { return }
+
+$script:CloseTimer = New-Object System.Windows.Threading.DispatcherTimer
+$script:CloseTimer.Interval = [TimeSpan]::FromMilliseconds(400)
+$script:CloseTimer.add_Tick({ Invoke-Safe { Complete-Close } })
+
+if ($script:Headless) {
+    if ($script:ProfileNotFound) {
+        Set-Status "No profile called '$ProfileName'. Nothing was closed." 'err'
+        exit 2
+    }
+    Invoke-Later 0 {
+        if ($Restore) { Restore-Apps }
+        else {
+            Set-Status "Sidelining with the $($script:ActiveProfile) profile."
+            Load-Apps
+            Start-Sideline
+        }
+    }
+    [System.Windows.Threading.Dispatcher]::Run()
+    exit 0
+}
+
 try {
     $window = [Windows.Markup.XamlReader]::Parse($xaml)
 
     foreach ($n in 'TitleBar', 'AdminBtn', 'MinBtn', 'CloseBtn', 'ModePill', 'ModeDot', 'ModeText', 'ModeDetail',
                    'RamValue', 'RamBar', 'VramValue', 'VramBar', 'FreeValue', 'FreeSub', 'Placeholder', 'SearchBox',
-                   'AllBtn', 'NoneBtn', 'RefreshBtn', 'AppList', 'EmptyText', 'StatusDot', 'StatusText',
+                   'AllBtn', 'NoneBtn', 'RefreshBtn', 'ProfileBar', 'AppList', 'EmptyText', 'StatusDot', 'StatusText',
                    'ShortcutBtn', 'RestoreMinBox', 'RestoreBtn', 'EnterBtn') {
         Set-Variable -Name $n -Value $window.FindName($n) -Scope Script
     }
@@ -1196,10 +1427,6 @@ try {
     $AdminBtn.add_Click({    Invoke-Safe { Restart-AsAdmin } })
 
     # timers
-    $script:CloseTimer = New-Object System.Windows.Threading.DispatcherTimer
-    $script:CloseTimer.Interval = [TimeSpan]::FromMilliseconds(400)
-    $script:CloseTimer.add_Tick({ Invoke-Safe { Complete-Close } })
-
     $statsTimer = New-Object System.Windows.Threading.DispatcherTimer
     $statsTimer.Interval = [TimeSpan]::FromSeconds(3)
     $statsTimer.add_Tick({ Update-Stats })
@@ -1207,6 +1434,7 @@ try {
     $window.add_Closed({ $statsTimer.Stop(); $script:CloseTimer.Stop() })
 
     # first paint
+    Update-ProfileBar
     $window.add_ContentRendered({
         Invoke-Safe {
             Load-Apps
@@ -1215,6 +1443,8 @@ try {
             if ($script:FirstRun) {
                 Save-Settings
                 Set-Status 'Common background apps are switched on to start with. Change anything you like and it will be remembered.'
+            } elseif ($script:ProfileNotFound) {
+                Set-Status "No profile called '$ProfileName', so $($script:ActiveProfile) is selected." 'warn'
             } elseif (Test-Path $SnapshotFile) {
                 Set-Status 'Apps are still sidelined. Hit Restore when you are done.' 'ok'
             } else {
