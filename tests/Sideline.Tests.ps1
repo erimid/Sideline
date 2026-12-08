@@ -124,7 +124,7 @@ Describe 'Themes' {
             if (-not $script:Themes[$name].Dark) { continue }
             $p = Get-ThemePalette $name
             Get-ContrastRatio $p.Panel $p.Surface   | Should -BeLessThan 1.6 -Because "$name sidelining list should sit close to the other list"
-            Get-ContrastRatio $p.Primary $p.Text    | Should -BeGreaterThan 1.3 -Because "$name main button should not be a white block"
+            Get-ContrastRatio $p.MainBtn $p.Text    | Should -BeGreaterThan 1.3 -Because "$name main button should not be a white block"
         }
     }
     It 'keeps text readable in every theme' {
@@ -136,7 +136,7 @@ Describe 'Themes' {
             Get-ContrastRatio $p.TextMuted $p.Surface        | Should -BeGreaterThan 4.5 -Because "$name muted text in the left list"
             Get-ContrastRatio $p.TextMuted $p.Surface2       | Should -BeGreaterThan 4.5 -Because "$name search hint"
             Get-ContrastRatio $p.TextMuted $p.Win            | Should -BeGreaterThan 4.5 -Because "$name status text"
-            Get-ContrastRatio $p.OnPrimary $p.Primary        | Should -BeGreaterThan 4.5 -Because "$name main button"
+            Get-ContrastRatio $p.OnMainBtn $p.MainBtn        | Should -BeGreaterThan 4.5 -Because "$name main button"
             Get-ContrastRatio $p.OnBarUsed $p.BarUsed        | Should -BeGreaterThan 4.5 -Because "$name in-use bar"
             Get-ContrastRatio $p.OnAccent $p.Accent          | Should -BeGreaterThan 4.5 -Because "$name freed bar"
             Get-ContrastRatio $p.OnPanel $p.Panel            | Should -BeGreaterThan 4.5 -Because "$name text in the sidelining list"

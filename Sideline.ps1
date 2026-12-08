@@ -374,8 +374,8 @@ function Get-ThemePalette([string]$name) {
         $p.OnPanelMuted = $t.TextMuted
         $p.ChipOn       = $t.Accent
         $p.OnChipOn     = $t.OnAccent
-        $p.Primary      = $t.Accent
-        $p.OnPrimary    = $t.OnAccent
+        $p.MainBtn      = $t.Accent
+        $p.OnMainBtn    = $t.OnAccent
         $p.BarUsed      = Get-BlendedColor $t.Surface2 $t.Text 0.28
         $p.OnBarUsed    = $t.Text
     } else {
@@ -386,8 +386,8 @@ function Get-ThemePalette([string]$name) {
         $p.OnPanelMuted = Get-BlendedColor $t.Accent $t.OnAccent 0.88
         $p.ChipOn       = $t.OnAccent
         $p.OnChipOn     = $t.Accent
-        $p.Primary      = $t.Ink
-        $p.OnPrimary    = $t.OnInk
+        $p.MainBtn      = $t.Ink
+        $p.OnMainBtn    = $t.OnInk
         $p.BarUsed      = $t.Ink
         $p.OnBarUsed    = $t.OnInk
     }
@@ -1459,9 +1459,9 @@ $xaml = @'
 
     <!-- The one highlighted action -->
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Background" Value="{DynamicResource Primary}"/>
+      <Setter Property="Background" Value="{DynamicResource MainBtn}"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="Foreground" Value="{DynamicResource OnPrimary}"/>
+      <Setter Property="Foreground" Value="{DynamicResource OnMainBtn}"/>
       <Setter Property="Padding" Value="22,0"/>
     </Style>
 
