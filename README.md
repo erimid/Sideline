@@ -13,6 +13,8 @@ hit **Sideline apps**, and it closes them and shows how much memory you got back
 
 ## What it does
 
+- **Profiles:** AI and Gaming to start with, each remembering its own apps. The Gaming profile leaves game
+  launchers, Discord and overlays alone. Click **+ New** to add your own, and right-click a profile to rename or delete it.
 - Lists the apps running in your Windows session, biggest memory users first, with live RAM and VRAM use.
 - Remembers which apps you switched on.
 - Before closing anything, saves a snapshot of how to start each app again.
@@ -68,6 +70,26 @@ Sideline then shows up in the Start menu, and you can uninstall it from **Settin
 Some RGB and peripheral software runs as admin. To close those, click **Run as admin** in the
 title bar. Apps you restore will still start as a normal user.
 
+## Command line
+
+`Sideline.exe` (or `Sideline.ps1`) takes these switches, so you can use it from shortcuts, scripts or Task Scheduler:
+
+| Command | What it does |
+| --- | --- |
+| `Sideline.exe -Profile Gaming` | Opens the window with the Gaming profile selected |
+| `Sideline.exe -Sideline` | Closes the last used profile's apps without opening the window |
+| `Sideline.exe -Sideline -Profile AI` | Closes the AI profile's apps without opening the window |
+| `Sideline.exe -Restore` | Brings sidelined apps back without opening the window |
+| `Sideline.exe -Minimized` | Opens minimized |
+
+Runs without a window write what they did to `%APPDATA%\Sideline\activity.log`.
+
+For example, a shortcut that clears the decks before starting a local model:
+
+```bat
+"%LOCALAPPDATA%\Programs\Sideline\Sideline.exe" -Sideline -Profile AI
+```
+
 ## Settings
 
 Everything is stored in `%APPDATA%\Sideline`:
@@ -76,17 +98,21 @@ Everything is stored in `%APPDATA%\Sideline`:
 | --- | --- |
 | `settings.json` | Which apps are switched on, plus your protection lists |
 | `snapshot.json` | The apps waiting to be restored (only while Sideline is on) |
+| `activity.log` | What command-line runs did |
 | `error.log` | Errors, if any |
 
 `settings.json` looks like this:
 
 ```json
 {
-  "Version": 1,
-  "CloseList": ["Discord", "Steam", "Spotify"],
+  "Version": 2,
+  "ActiveProfile": "AI",
+  "Profiles": {
+    "AI":     { "CloseList": ["Discord", "Steam", "Spotify"], "NoRestore": ["EpicGamesLauncher"] },
+    "Gaming": { "CloseList": ["Spotify", "OneDrive"],          "NoRestore": [] }
+  },
   "NeverClose": ["MyImportantTool"],
   "AllowClose": ["python"],
-  "NoRestore": ["EpicGamesLauncher"],
   "RestoreMinimized": true
 }
 ```

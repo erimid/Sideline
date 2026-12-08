@@ -69,3 +69,26 @@ Describe 'Protected apps' {
             Should -BeTrue
     }
 }
+
+Describe 'Profiles' {
+    It 'starts with AI and Gaming profiles' {
+        @($script:Profiles.Keys) | Should -Contain 'AI'
+        @($script:Profiles.Keys) | Should -Contain 'Gaming'
+    }
+    It 'finds a profile regardless of case' {
+        Find-ProfileName 'gaming' | Should -Be 'Gaming'
+        Find-ProfileName 'nope' | Should -BeNullOrEmpty
+    }
+    It 'points the close list at the selected profile' {
+        Select-Profile 'Gaming'
+        $script:ActiveProfile | Should -Be 'Gaming'
+        $script:CloseList.Contains('Spotify') | Should -BeTrue
+        $script:CloseList.Contains('Steam') | Should -BeFalse
+        Select-Profile 'AI'
+        $script:CloseList.Contains('Steam') | Should -BeTrue
+    }
+    It 'falls back to the first profile for an unknown name' {
+        Select-Profile 'does-not-exist'
+        $script:ActiveProfile | Should -Be (@($script:Profiles.Keys)[0])
+    }
+}

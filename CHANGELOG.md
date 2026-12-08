@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Profiles and command line
+- **Profiles:** AI and Gaming to start with, each with its own close list and Close only choices. Click **+ New** to copy the current switches into a new profile, and right-click to rename or delete one. The last used profile is remembered.
+- Settings move to version 2. An existing single list becomes the AI profile.
+- **Command line:** `-Profile <name>`, `-Sideline` and `-Restore`. The last two run without a window and log to `activity.log`.
+
 ### Restore options
 - **Close only:** a per-app chip that closes the app without adding it to the snapshot, so Restore leaves it closed. It's saved as `NoRestore` in settings.json.
 - **Restore minimized:** a checkbox next to Restore. Apps are started with a minimized hint, then new windows from restored apps' folders are minimized once each for 20 seconds. It's saved as `RestoreMinimized`.
